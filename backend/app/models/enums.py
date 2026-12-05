@@ -58,3 +58,17 @@ class Severity(StrEnum):
     INFO = "info"
     WARNING = "warning"
     CRITICAL = "critical"
+
+
+class TelemetryEventType(StrEnum):
+    LOG = "log"
+    TRACE = "trace"
+    ALERT = "alert"
+
+
+class LogSeverity(StrEnum):
+    DEBUG = "debug"
+    INFO = "info"
+    WARNING = "warning"
+    ERROR = "error"
+    CRITICAL = "critical"

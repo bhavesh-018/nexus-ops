@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: "payment-service"
+    static_configs:
+      - targets: ["payment-service:8001"]
+        labels:
+          service: "payment-service"
+
+  - job_name: "order-service"
+    static_configs:
+      - targets: ["order-service:8002"]
+        labels:
+          service: "order-service"
+
+  - job_name: "notification-service"
+    static_configs:
+      - targets: ["notification-service:8003"]
+        labels:
+          service: "notification-service"
+
+  - job_name: "otel-collector"
+    static_configs:
+      - targets: ["otel-collector:8889"]
