@@ -71,6 +71,25 @@ describe("OverviewPage", () => {
             { status: 200 }
           );
         }
+        if (url.includes("/api/v1/incidents")) {
+          return new Response(
+            JSON.stringify([
+              {
+                id: "inc-1",
+                organization_id: "o1",
+                service_id: "s2",
+                assigned_to: null,
+                title: "order-service latency_p95_ms breached threshold",
+                severity: "warning",
+                status: "open",
+                dedup_key: "rule:r1",
+                started_at: "2026-11-22T10:05:00Z",
+                resolved_at: null
+              }
+            ]),
+            { status: 200 }
+          );
+        }
         if (url.includes("/api/v1/audit-logs")) {
           return new Response(
             JSON.stringify([
@@ -102,6 +121,9 @@ describe("OverviewPage", () => {
 
     expect(await screen.findByText("payment-service")).toBeInTheDocument();
     expect(screen.getByText("order-service")).toBeInTheDocument();
+    expect(
+      await screen.findByText("order-service latency_p95_ms breached threshold")
+    ).toBeInTheDocument();
     expect(await screen.findByText("service.created")).toBeInTheDocument();
     expect(screen.getByText("2 total")).toBeInTheDocument();
   });

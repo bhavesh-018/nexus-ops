@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AppShell } from "./components/AppShell";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
+import { IncidentsPage } from "./pages/IncidentsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { LogsTracesPage } from "./pages/LogsTracesPage";
 import { MonitoringPage } from "./pages/MonitoringPage";
@@ -32,6 +33,7 @@ function AppRoutes() {
     <Routes>
       <Route element={<AppShell />}>
         <Route path="/" element={<OverviewPage />} />
+        <Route path="/incidents" element={<IncidentsPage />} />
         <Route path="/monitoring" element={<MonitoringPage />} />
         <Route path="/logs" element={<LogsTracesPage />} />
         <Route path="/services" element={<ServicesPage />} />

@@ -174,3 +174,78 @@ export interface TraceTimeline {
   services_involved: string[];
   events: TelemetryEvent[];
 }
+
+export type IncidentStatus = "open" | "investigating" | "mitigated" | "resolved";
+export type IncidentEventType =
+  | "created"
+  | "threshold_breached"
+  | "status_changed"
+  | "assigned"
+  | "note_added";
+
+export interface Incident {
+  id: string;
+  organization_id: string;
+  service_id: string;
+  assigned_to: string | null;
+  title: string;
+  severity: Severity;
+  status: IncidentStatus;
+  dedup_key: string | null;
+  started_at: string;
+  resolved_at: string | null;
+}
+
+export interface IncidentEvent {
+  id: string;
+  incident_id: string;
+  event_type: IncidentEventType;
+  description: string;
+  payload: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface IncidentDetail extends Incident {
+  events: IncidentEvent[];
+}
+
+export interface IncidentCreate {
+  service_id: string;
+  title: string;
+  severity?: Severity;
+  description?: string | null;
+}
+
+export interface IncidentUpdate {
+  status?: IncidentStatus;
+  severity?: Severity;
+  assigned_to?: string | null;
+  note?: string | null;
+}
+
+export interface IncidentNoteCreate {
+  description: string;
+  payload?: Record<string, unknown>;
+}
+
+export interface ServiceHealth {
+  service_id: string;
+  status: ServiceStatus;
+  active_incidents: number;
+  updated_at: string;
+  cache_hit: boolean;
+}
+
+export type LiveEventType =
+  | "ws.connected"
+  | "pong"
+  | "incident.created"
+  | "incident.updated"
+  | "service.health_updated";
+
+export interface LiveEvent {
+  type: LiveEventType | string;
+  organization_id?: string;
+  ts?: string;
+  data?: Record<string, unknown>;
+}
