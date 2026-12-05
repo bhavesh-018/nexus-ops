@@ -1,25 +1,69 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Activity,
+  AlertTriangle,
   FileText,
   LayoutGrid,
   LogOut,
   Server,
   ShieldCheck,
-  Terminal
+  Terminal,
+  X
 } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
+import {
+  LiveEventsProvider,
+  useLiveEvents,
+  type ConnectionStatus
+} from "../hooks/useLiveEvents";
 
 const NAV_ITEMS = [
   { to: "/", label: "Overview", icon: LayoutGrid, end: true },
+  { to: "/incidents", label: "Incidents", icon: AlertTriangle, end: false },
   { to: "/monitoring", label: "Monitoring", icon: Activity, end: false },
   { to: "/logs", label: "Logs & Traces", icon: FileText, end: false },
   { to: "/services", label: "Services", icon: Server, end: false }
 ];
 
-export function AppShell() {
+const CONNECTION_INDICATOR: Record<ConnectionStatus, { dot: string; label: string }> = {
+  connected: { dot: "bg-emerald-500", label: "Live" },
+  connecting: { dot: "bg-amber-500", label: "Connecting" },
+  reconnecting: { dot: "bg-amber-500", label: "Reconnecting" },
+  disconnected: { dot: "bg-slate-600", label: "Offline" }
+};
+
+interface AlertToast {
+  title: string;
+  severity: string;
+}
+
+function AppShellLayout() {
   const { user, logout, logoutAll } = useAuth();
+  const { status, subscribe } = useLiveEvents();
+  const [toast, setToast] = useState<AlertToast | null>(null);
+
+  useEffect(() => {
+    let dismissTimer: number | null = null;
+    const unsubscribe = subscribe((event) => {
+      if (event.type !== "incident.created") return;
+      const title =
+        typeof event.data?.title === "string" ? event.data.title : "New incident triggered";
+      const severity =
+        typeof event.data?.severity === "string" ? event.data.severity : "warning";
+      setToast({ title, severity });
+      if (dismissTimer !== null) window.clearTimeout(dismissTimer);
+      dismissTimer = window.setTimeout(() => setToast(null), 8000);
+    });
+    return () => {
+      unsubscribe();
+      if (dismissTimer !== null) window.clearTimeout(dismissTimer);
+    };
+  }, [subscribe]);
+
+  const indicator = CONNECTION_INDICATOR[status];
 
   return (
     <div className="min-h-screen bg-canvas text-slate-100 flex">
@@ -57,7 +101,7 @@ export function AppShell() {
               Upcoming Phases
             </p>
             <ul className="mt-2 space-y-1 px-1.5 text-xs text-slate-500">
-              <li>Incidents &amp; AI RCA</li>
+              <li>AI Root Cause Agent</li>
               <li>Dependency Graph</li>
               <li>Historical RAG</li>
               <li>Remediation Center</li>
@@ -104,15 +148,70 @@ export function AppShell() {
         <header className="h-12 shrink-0 border-b border-border bg-surface/60 px-6 flex items-center justify-between">
           <p className="text-xs text-slate-400">
             Workspace <span className="text-slate-600">/</span>{" "}
-            <span className="text-slate-200 font-medium">Observability (Phase 2)</span>
+            <span className="text-slate-200 font-medium">
+              Event Processing &amp; Incidents (Phase 3)
+            </span>
           </p>
-          <span className="font-mono text-[11px] text-slate-400">API v1</span>
+          <div className="flex items-center gap-3">
+            <span
+              className="inline-flex items-center gap-1.5 rounded border border-border bg-canvas px-2 py-0.5 font-mono text-[11px] text-slate-300"
+              title="Real-time WebSocket feed status"
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${indicator.dot}`} />
+              {indicator.label}
+            </span>
+            <span className="font-mono text-[11px] text-slate-400">API v1</span>
+          </div>
         </header>
 
         <main className="flex-1 p-6 max-w-6xl w-full mx-auto">
           <Outlet />
         </main>
       </div>
+
+      {toast &&
+        createPortal(
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-50 w-80 rounded-lg border border-border bg-surface p-3.5 shadow-xl animate-fade-up"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-amber-400">
+                  New {toast.severity} incident
+                </p>
+                <p className="mt-0.5 truncate text-xs font-medium text-slate-100">{toast.title}</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Dismiss notification"
+                onClick={() => setToast(null)}
+                className="rounded p-0.5 text-slate-400 hover:bg-panel hover:text-slate-200"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="mt-2.5 flex justify-end">
+              <Link
+                to="/incidents"
+                onClick={() => setToast(null)}
+                className="text-[11px] font-medium text-blue-400 hover:text-blue-300"
+              >
+                Open Incidents →
+              </Link>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
+  );
+}
+
+export function AppShell() {
+  return (
+    <LiveEventsProvider>
+      <AppShellLayout />
+    </LiveEventsProvider>
   );
 }

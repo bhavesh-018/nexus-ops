@@ -1,59 +1,82 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, Server } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlertTriangle, ArrowRight, Server } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { listAuditLogs } from "../api/audit";
 import { ApiError } from "../api/client";
+import { listIncidents } from "../api/incidents";
 import { listServices } from "../api/services";
 import { StatusBadge } from "../components/StatusBadge";
 import { useAuth } from "../hooks/useAuth";
-import type { AuditLog, Service } from "../types/api";
+import { useLiveEvents } from "../hooks/useLiveEvents";
+import type { AuditLog, Incident, Service } from "../types/api";
 
 export function OverviewPage() {
   const { user, loading: authLoading } = useAuth();
+  const { subscribe } = useLiveEvents();
   const [services, setServices] = useState<Service[]>([]);
+  const [incidents, setIncidents] = useState<Incident[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (authLoading) return;
-    let cancelled = false;
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const [svcList, logs] = await Promise.all([
-          listServices(),
-          user?.role === "admin" ? listAuditLogs(6) : Promise.resolve([])
-        ]);
-        if (!cancelled) {
-          setServices(svcList);
-          setAuditLogs(logs);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof ApiError ? err.message : "Failed to load workspace overview");
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+    setError(null);
+    try {
+      const [svcList, incidentList, logs] = await Promise.all([
+        listServices(),
+        listIncidents({ limit: 50 }),
+        user?.role === "admin" ? listAuditLogs(6) : Promise.resolve([])
+      ]);
+      setServices(svcList);
+      setIncidents(incidentList);
+      setAuditLogs(logs);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to load workspace overview");
+    } finally {
+      setLoading(false);
     }
-    void load();
-    return () => {
-      cancelled = true;
-    };
   }, [authLoading, user?.role]);
 
+  useEffect(() => {
+    if (authLoading) return;
+    setLoading(true);
+    void load();
+  }, [authLoading, load]);
+
+  useEffect(() => {
+    return subscribe((event) => {
+      if (
+        event.type === "incident.created" ||
+        event.type === "incident.updated" ||
+        event.type === "service.health_updated"
+      ) {
+        void load();
+      }
+    });
+  }, [subscribe, load]);
+
+  const serviceById = useMemo(
+    () => new Map(services.map((s) => [s.id, s.name])),
+    [services]
+  );
+
   const healthyCount = services.filter((s) => s.status === "healthy").length;
-  const unhealthyCount = services.filter((s) => s.status === "degraded" || s.status === "down").length;
-  const unknownCount = services.filter((s) => s.status === "unknown").length;
+  const unhealthyCount = services.filter(
+    (s) => s.status === "degraded" || s.status === "down"
+  ).length;
+  const activeIncidents = incidents.filter((inc) => inc.status !== "resolved");
 
   const stats = [
     { label: "Total Services", value: services.length, note: "Registered in catalog" },
     { label: "Healthy", value: healthyCount, note: "Passing checks" },
     { label: "Degraded / Down", value: unhealthyCount, note: "Requires attention" },
-    { label: "Awaiting Telemetry", value: unknownCount, note: "Pending Phase 2 metrics" }
+    {
+      label: "Active Incidents",
+      value: activeIncidents.length,
+      note: activeIncidents.length === 0 ? "All clear" : "Open, investigating, or mitigated"
+    }
   ];
 
   return (
@@ -62,16 +85,25 @@ export function OverviewPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-100">Overview</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Service catalog health and recent control-plane activity.
+            Service catalog health, active incidents, and recent control-plane activity.
           </p>
         </div>
-        <Link
-          to="/services"
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
-        >
-          Manage services
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/incidents"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
+          >
+            Incidents
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            to="/services"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
+          >
+            Manage services
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
       {error && (
@@ -142,25 +174,32 @@ export function OverviewPage() {
         </section>
 
         <section className="rounded-lg border border-border bg-surface">
-          <div className="border-b border-border px-4 py-3">
-            <h2 className="text-sm font-medium text-slate-200">Audit Activity</h2>
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <h2 className="text-sm font-medium text-slate-200">Active Incidents</h2>
+            <Link to="/incidents" className="text-[11px] font-medium text-blue-400 hover:text-blue-300">
+              View all
+            </Link>
           </div>
 
-          {user?.role !== "admin" ? (
-            <div className="px-4 py-8 text-xs text-slate-500">
-              Audit log history is restricted to organization admins.
-            </div>
-          ) : auditLogs.length === 0 ? (
-            <div className="px-4 py-8 text-xs text-slate-500">
-              {loading ? "Loading activity..." : "No recorded events yet."}
+          {loading ? (
+            <div className="px-4 py-8 text-xs text-slate-500">Loading incidents...</div>
+          ) : activeIncidents.length === 0 ? (
+            <div className="px-4 py-8 text-center">
+              <AlertTriangle className="mx-auto h-5 w-5 text-slate-600" />
+              <p className="mt-2 text-xs text-slate-400">No active incidents.</p>
             </div>
           ) : (
             <ul className="divide-y divide-border">
-              {auditLogs.map((entry) => (
-                <li key={entry.id} className="px-4 py-2.5 text-xs">
-                  <p className="font-mono text-slate-200">{entry.action}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    {entry.resource_type} · {new Date(entry.created_at).toLocaleString()}
+              {activeIncidents.slice(0, 6).map((inc) => (
+                <li key={inc.id} className="px-4 py-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate font-medium text-slate-200">{inc.title}</p>
+                    <span className="shrink-0 font-mono text-[10px] uppercase text-amber-400">
+                      {inc.severity}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                    {serviceById.get(inc.service_id) ?? inc.service_id.slice(0, 8)} · {inc.status}
                   </p>
                 </li>
               ))}
@@ -168,6 +207,33 @@ export function OverviewPage() {
           )}
         </section>
       </div>
+
+      <section className="rounded-lg border border-border bg-surface">
+        <div className="border-b border-border px-4 py-3">
+          <h2 className="text-sm font-medium text-slate-200">Audit Activity</h2>
+        </div>
+
+        {user?.role !== "admin" ? (
+          <div className="px-4 py-6 text-xs text-slate-500">
+            Audit log history is restricted to organization admins.
+          </div>
+        ) : auditLogs.length === 0 ? (
+          <div className="px-4 py-6 text-xs text-slate-500">
+            {loading ? "Loading activity..." : "No recorded events yet."}
+          </div>
+        ) : (
+          <ul className="divide-y divide-border">
+            {auditLogs.map((entry) => (
+              <li key={entry.id} className="flex items-center justify-between gap-4 px-4 py-2.5 text-xs">
+                <p className="font-mono text-slate-200">{entry.action}</p>
+                <p className="font-mono text-[11px] text-slate-500">
+                  {entry.resource_type} · {new Date(entry.created_at).toLocaleString()}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

@@ -48,4 +48,4 @@ sample-services/  infra/{observability,nginx,terraform}  docs/
 2. For each major piece, explain: what we're building, why, how it works, which engineering concepts it shows, how components communicate, and the trade-offs. The owner is learning.
 3. Update docs (this file, README, blueprint) when decisions or commands change.
 4. Every new feature ships with tests, and CI must run them. When a new part is added (frontend, workers), add its job to the CI workflow.
-5. Current status: **Phase 3, Milestone 2 done** (Kafka KRaft compose profile, `telemetry-worker` with Redis idempotency/backoff retries/DLQ, Redis Pub/Sub & `/ws/live` WebSocket hub); next is Phase 3, Milestone 3 (React live Incidents UI).
+5. Current status: **Phase 3 complete** (incidents schema & alert deduplication, Redis health cache, Kafka KRaft + `telemetry-worker` with idempotency/backoff retries/DLQ, Redis Pub/Sub & `/ws/live` WebSocket hub, React live Incidents UI); next is Phase 4, Milestone 1 (AI Incident Investigation — `LLMProvider` interface, `MockRuleBasedProvider`, single LangGraph agent & tools).
