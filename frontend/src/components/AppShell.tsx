@@ -1,10 +1,20 @@
-import { LayoutGrid, LogOut, Server, ShieldCheck, Terminal } from "lucide-react";
+import {
+  Activity,
+  FileText,
+  LayoutGrid,
+  LogOut,
+  Server,
+  ShieldCheck,
+  Terminal
+} from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
 
 const NAV_ITEMS = [
   { to: "/", label: "Overview", icon: LayoutGrid, end: true },
+  { to: "/monitoring", label: "Monitoring", icon: Activity, end: false },
+  { to: "/logs", label: "Logs & Traces", icon: FileText, end: false },
   { to: "/services", label: "Services", icon: Server, end: false }
 ];
 
@@ -47,9 +57,9 @@ export function AppShell() {
               Upcoming Phases
             </p>
             <ul className="mt-2 space-y-1 px-1.5 text-xs text-slate-500">
-              <li>Telemetry &amp; Metrics</li>
               <li>Incidents &amp; AI RCA</li>
               <li>Dependency Graph</li>
+              <li>Historical RAG</li>
               <li>Remediation Center</li>
             </ul>
           </div>
@@ -94,7 +104,7 @@ export function AppShell() {
         <header className="h-12 shrink-0 border-b border-border bg-surface/60 px-6 flex items-center justify-between">
           <p className="text-xs text-slate-400">
             Workspace <span className="text-slate-600">/</span>{" "}
-            <span className="text-slate-200 font-medium">Foundation (Phase 1)</span>
+            <span className="text-slate-200 font-medium">Observability (Phase 2)</span>
           </p>
           <span className="font-mono text-[11px] text-slate-400">API v1</span>
         </header>
