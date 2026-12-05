@@ -49,10 +49,11 @@ async def test_healthy_order_flow_propagates_trace_id() -> None:
     assert resp.headers["X-Trace-Id"] == incoming_trace_id
 
     # Verify Prometheus /metrics recorded traffic on all three services.
+    notif_metric = 'notifications_sent_total{service="notification-service",status="sent"}'
     for app, expected_metric in (
         (payment_app, 'http_requests_total{method="POST",path="/payments"'),
         (order_app, 'http_requests_total{method="POST",path="/orders"'),
-        (notification_app, 'notifications_sent_total{service="notification-service",status="sent"}'),
+        (notification_app, notif_metric),
     ):
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://svc.local"

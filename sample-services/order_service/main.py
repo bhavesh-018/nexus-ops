@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import uuid
 
@@ -50,16 +51,20 @@ def create_app(
         headers = inject_trace_headers()
 
         # Hard dependency: order cannot be confirmed without capturing payment.
+        # asyncio.wait_for enforces a true total wall-clock deadline (works over HTTP and ASGI).
         try:
             async with httpx.AsyncClient(
                 base_url=pay_base, transport=payment_transport, timeout=timeout
             ) as client:
-                pay_resp = await client.post(
-                    "/payments",
-                    json={"order_id": order_id, "amount": body.amount, "currency": "USD"},
-                    headers=headers,
+                pay_resp = await asyncio.wait_for(
+                    client.post(
+                        "/payments",
+                        json={"order_id": order_id, "amount": body.amount, "currency": "USD"},
+                        headers=headers,
+                    ),
+                    timeout=timeout,
                 )
-        except httpx.TimeoutException:
+        except (httpx.TimeoutException, TimeoutError):
             logger.error(
                 "upstream payment-service timed out",
                 extra={"extra_fields": {"order_id": order_id, "timeout_s": timeout}},
