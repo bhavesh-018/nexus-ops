@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.deps import OperatorUser, SessionDep, ViewerUser
+from app.api.deps import OperatorUser, RedisDep, SessionDep, ViewerUser
 from app.models.enums import LogSeverity, TelemetryEventType
 from app.schemas.telemetry import (
     MetricBatchCreate,
@@ -14,6 +14,7 @@ from app.schemas.telemetry import (
     TelemetryEventOut,
     TraceTimelineOut,
 )
+from app.services import alerting
 from app.services import telemetry as telemetry_service
 
 router = APIRouter(prefix="/telemetry", tags=["telemetry"])
@@ -73,9 +74,20 @@ async def get_trace_timeline(
 
 @router.post("/metrics", response_model=list[MetricOut], status_code=status.HTTP_201_CREATED)
 async def ingest_metrics(
-    body: MetricBatchCreate, operator: OperatorUser, session: SessionDep
+    body: MetricBatchCreate,
+    operator: OperatorUser,
+    session: SessionDep,
+    redis: RedisDep,
 ) -> list[MetricOut]:
     rows = await telemetry_service.ingest_metrics(session, operator, body.metrics)
+    by_service: dict[uuid.UUID, list] = {}
+    for row in rows:
+        by_service.setdefault(row.service_id, []).append(row)
+    for sid, svc_metrics in by_service.items():
+        await alerting.evaluate_metrics_for_service(
+            session, redis, operator.organization_id, sid, svc_metrics
+        )
+    await session.commit()
     return [MetricOut.model_validate(row) for row in rows]
 
 

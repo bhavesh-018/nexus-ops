@@ -72,3 +72,18 @@ class LogSeverity(StrEnum):
     WARNING = "warning"
     ERROR = "error"
     CRITICAL = "critical"
+
+
+class IncidentStatus(StrEnum):
+    OPEN = "open"
+    INVESTIGATING = "investigating"
+    MITIGATED = "mitigated"
+    RESOLVED = "resolved"
+
+
+class IncidentEventType(StrEnum):
+    CREATED = "created"
+    THRESHOLD_BREACHED = "threshold_breached"
+    STATUS_CHANGED = "status_changed"
+    ASSIGNED = "assigned"
+    NOTE_ADDED = "note_added"
