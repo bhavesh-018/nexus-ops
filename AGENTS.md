@@ -32,6 +32,7 @@ sample-services/  infra/{observability,nginx,terraform}  docs/
 - Frontend (from Milestone 3): `cd frontend && npm run build && npm test`
 - Sample services (Phase 2): `docker compose --profile samples up -d --build` · tests: `cd sample-services && pytest` · lint: `cd sample-services && ruff check .`
 - Observability stack (Phase 2): `docker compose --profile samples --profile observability up -d --build` (Prometheus `:9090`, Grafana `:3000`, OTel Collector `:4317/:4318`)
+- Streaming stack (Phase 3): `docker compose --profile streaming up -d --build` (Kafka KRaft `:9092` + `telemetry-worker`)
 
 ## Conventions
 - Python 3.12, FastAPI, Pydantic v2, async SQLAlchemy 2.0, Alembic for all schema changes.
@@ -47,4 +48,4 @@ sample-services/  infra/{observability,nginx,terraform}  docs/
 2. For each major piece, explain: what we're building, why, how it works, which engineering concepts it shows, how components communicate, and the trade-offs. The owner is learning.
 3. Update docs (this file, README, blueprint) when decisions or commands change.
 4. Every new feature ships with tests, and CI must run them. When a new part is added (frontend, workers), add its job to the CI workflow.
-5. Current status: **Phase 3, Milestone 1 done** (`incidents`/`incident_events` migration `0004`, threshold evaluator with partial-unique-index deduplication, Redis hot health cache, `/api/v1/incidents` APIs); next is Phase 3, Milestone 2 (Kafka KRaft, `telemetry-worker` with idempotency/DLQ, and WebSocket `/ws/live` hub).
+5. Current status: **Phase 3, Milestone 2 done** (Kafka KRaft compose profile, `telemetry-worker` with Redis idempotency/backoff retries/DLQ, Redis Pub/Sub & `/ws/live` WebSocket hub); next is Phase 3, Milestone 3 (React live Incidents UI).

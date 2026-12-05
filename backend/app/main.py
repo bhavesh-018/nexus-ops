@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from redis.asyncio import Redis
 
-from app.api import health
+from app.api import health, ws
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.errors import DomainError, RateLimitedError
@@ -67,6 +67,7 @@ def create_app(cors_origins: list[str] | None = None) -> FastAPI:
     )
     app.add_exception_handler(DomainError, domain_error_handler)
     app.include_router(health.router)
+    app.include_router(ws.router)
     app.include_router(api_router)
     return app
 

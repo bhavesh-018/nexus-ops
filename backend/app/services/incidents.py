@@ -17,6 +17,7 @@ from app.models.service import Service
 from app.schemas.incident import IncidentCreate, IncidentNoteCreate, IncidentUpdate
 from app.services.alerting import refresh_service_health
 from app.services.audit import record_audit
+from app.services.realtime import publish_org_event
 from app.services.service_registry import get_service
 
 
@@ -103,9 +104,25 @@ async def create_incident(
         details={"service_id": str(service.id), "severity": incident.severity},
         ip_address=ip_address,
     )
-    await refresh_service_health(session, redis, service, has_telemetry=False)
+    new_status, active_count = await refresh_service_health(
+        session, redis, service, has_telemetry=False
+    )
     await session.commit()
     await session.refresh(incident)
+    await publish_org_event(
+        redis,
+        actor.organization_id,
+        "incident.created",
+        {
+            "incident_id": str(incident.id),
+            "service_id": str(service.id),
+            "title": incident.title,
+            "severity": incident.severity,
+            "status": incident.status,
+            "service_status": new_status.value,
+            "active_incidents": active_count,
+        },
+    )
     return incident
 
 
@@ -169,11 +186,26 @@ async def update_incident(
     )
 
     service = await session.get(Service, incident.service_id)
+    new_status_val: str | None = None
     if service is not None:
-        await refresh_service_health(session, redis, service, has_telemetry=False)
+        computed, _ = await refresh_service_health(session, redis, service, has_telemetry=False)
+        new_status_val = computed.value
 
     await session.commit()
     await session.refresh(incident)
+    await publish_org_event(
+        redis,
+        actor.organization_id,
+        "incident.updated",
+        {
+            "incident_id": str(incident.id),
+            "service_id": str(incident.service_id),
+            "title": incident.title,
+            "severity": incident.severity,
+            "status": incident.status,
+            "service_status": new_status_val,
+        },
+    )
     return incident
 
 
