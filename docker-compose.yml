@@ -1,4 +1,4 @@
-# Milestone 1: data infrastructure only. Kafka, observability, workers arrive in later phases.
+# Local infrastructure + optional sample microservices profile (`docker compose --profile samples up -d --build`).
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -25,6 +25,44 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  payment-service:
+    build:
+      context: ./sample-services
+    command: ["uvicorn", "payment_service.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "8001:8001"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    profiles: ["samples"]
+
+  notification-service:
+    build:
+      context: ./sample-services
+    command: ["uvicorn", "notification_service.main:app", "--host", "0.0.0.0", "--port", "8003"]
+    ports:
+      - "8003:8003"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    profiles: ["samples"]
+
+  order-service:
+    build:
+      context: ./sample-services
+    command: ["uvicorn", "order_service.main:app", "--host", "0.0.0.0", "--port", "8002"]
+    ports:
+      - "8002:8002"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      PAYMENT_SERVICE_URL: http://payment-service:8001
+      NOTIFICATION_SERVICE_URL: http://notification-service:8003
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    depends_on:
+      - payment-service
+      - notification-service
+    profiles: ["samples"]
 
 volumes:
   pgdata:
