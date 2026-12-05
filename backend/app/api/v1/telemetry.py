@@ -14,7 +14,7 @@ from app.schemas.telemetry import (
     TelemetryEventOut,
     TraceTimelineOut,
 )
-from app.services import alerting
+from app.services import alerting, realtime
 from app.services import telemetry as telemetry_service
 
 router = APIRouter(prefix="/telemetry", tags=["telemetry"])
@@ -83,11 +83,26 @@ async def ingest_metrics(
     by_service: dict[uuid.UUID, list] = {}
     for row in rows:
         by_service.setdefault(row.service_id, []).append(row)
+    touched_incidents = []
     for sid, svc_metrics in by_service.items():
-        await alerting.evaluate_metrics_for_service(
+        touched = await alerting.evaluate_metrics_for_service(
             session, redis, operator.organization_id, sid, svc_metrics
         )
+        touched_incidents.extend(touched)
     await session.commit()
+    for inc in touched_incidents:
+        await realtime.publish_org_event(
+            redis,
+            operator.organization_id,
+            "incident.updated",
+            {
+                "incident_id": str(inc.id),
+                "service_id": str(inc.service_id),
+                "title": inc.title,
+                "severity": inc.severity,
+                "status": inc.status,
+            },
+        )
     return [MetricOut.model_validate(row) for row in rows]
 
 

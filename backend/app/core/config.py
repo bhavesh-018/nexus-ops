@@ -31,6 +31,16 @@ class Settings(BaseSettings):
     # Browser origins allowed to call the API (e.g. Vite dev server).
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    # Kafka event backbone & telemetry-worker tuning (Phase 3).
+    kafka_bootstrap_servers: str = "localhost:9092"
+    kafka_telemetry_topic: str = "telemetry.events"
+    kafka_incident_topic: str = "incident.created"
+    kafka_dlq_topic: str = "telemetry.dlq"
+    kafka_consumer_group: str = "nexusops-telemetry-worker"
+    worker_max_retries: int = Field(default=3, ge=1, le=10)
+    worker_retry_base_seconds: float = Field(default=0.25, gt=0.0, le=30.0)
+    worker_idempotency_ttl_seconds: int = Field(default=86_400, ge=60)
+
     # Rate limits (Redis-backed). Login is limited per (client IP + email) so one attacker
     # can't lock a victim out from elsewhere, plus a looser per-IP cap against email spraying.
     login_max_attempts: int = Field(default=5, ge=1)
