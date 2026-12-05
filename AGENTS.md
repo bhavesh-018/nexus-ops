@@ -31,6 +31,7 @@ sample-services/  infra/{observability,nginx,terraform}  docs/
 - Migrations: `cd backend && alembic upgrade head` (new migration: `alembic revision --autogenerate -m "..."`, then review it; `alembic check` must pass)
 - Frontend (from Milestone 3): `cd frontend && npm run build && npm test`
 - Sample services (Phase 2): `docker compose --profile samples up -d --build` · tests: `cd sample-services && pytest` · lint: `cd sample-services && ruff check .`
+- Observability stack (Phase 2): `docker compose --profile samples --profile observability up -d --build` (Prometheus `:9090`, Grafana `:3000`, OTel Collector `:4317/:4318`)
 
 ## Conventions
 - Python 3.12, FastAPI, Pydantic v2, async SQLAlchemy 2.0, Alembic for all schema changes.
@@ -46,4 +47,4 @@ sample-services/  infra/{observability,nginx,terraform}  docs/
 2. For each major piece, explain: what we're building, why, how it works, which engineering concepts it shows, how components communicate, and the trade-offs. The owner is learning.
 3. Update docs (this file, README, blueprint) when decisions or commands change.
 4. Every new feature ships with tests, and CI must run them. When a new part is added (frontend, workers), add its job to the CI workflow.
-5. Current status: **Phase 2, Milestone 1 done** (sample microservices cluster with OTel trace propagation, Prometheus `/metrics`, chaos toggles, traffic generator); next is Phase 2, Milestone 2 (OTel Collector, Prometheus, Grafana & backend telemetry APIs).
+5. Current status: **Phase 2, Milestone 2 done** (OTel Collector, Prometheus, Grafana provisioning, `telemetry_events`/`metrics` schema + migration `0003`, `/api/v1/telemetry` APIs); next is Phase 2, Milestone 3 (React Infrastructure Monitoring & Logs/Traces Explorer UI).
