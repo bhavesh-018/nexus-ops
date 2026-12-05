@@ -47,4 +47,4 @@ sample-services/  infra/{observability,nginx,terraform}  docs/
 2. For each major piece, explain: what we're building, why, how it works, which engineering concepts it shows, how components communicate, and the trade-offs. The owner is learning.
 3. Update docs (this file, README, blueprint) when decisions or commands change.
 4. Every new feature ships with tests, and CI must run them. When a new part is added (frontend, workers), add its job to the CI workflow.
-5. Current status: **Phase 2 complete** (sample microservices cluster, OTel Collector/Prometheus/Grafana stack, `telemetry_events`/`metrics` migration `0003` & `/api/v1/telemetry` APIs, React Monitoring Recharts + Logs & Traces Explorer UI); next is Phase 3 (Kafka event processing, `telemetry-worker`, Redis health caching & live WebSocket incident management).
+5. Current status: **Phase 3, Milestone 1 done** (`incidents`/`incident_events` migration `0004`, threshold evaluator with partial-unique-index deduplication, Redis hot health cache, `/api/v1/incidents` APIs); next is Phase 3, Milestone 2 (Kafka KRaft, `telemetry-worker` with idempotency/DLQ, and WebSocket `/ws/live` hub).

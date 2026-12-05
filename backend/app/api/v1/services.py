@@ -1,10 +1,12 @@
 import uuid
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Response, status
 
-from app.api.deps import AdminUser, ClientIp, SessionDep, ViewerUser
+from app.api.deps import AdminUser, ClientIp, RedisDep, SessionDep, ViewerUser
 from app.models.enums import Environment, ServiceStatus
+from app.schemas.incident import ServiceHealthOut
 from app.schemas.service import (
     MonitoringConfigCreate,
     MonitoringConfigOut,
@@ -13,6 +15,7 @@ from app.schemas.service import (
     ServiceOut,
     ServiceUpdate,
 )
+from app.services import alerting, health_cache
 from app.services import service_registry as registry
 
 router = APIRouter(prefix="/services", tags=["services"])
@@ -50,6 +53,36 @@ async def create_service(
 async def get_service(service_id: uuid.UUID, user: ViewerUser, session: SessionDep) -> ServiceOut:
     service = await registry.get_service(session, user.organization_id, service_id)
     return ServiceOut.model_validate(service)
+
+
+@router.get("/{service_id}/health", response_model=ServiceHealthOut)
+async def get_service_health(
+    service_id: uuid.UUID,
+    user: ViewerUser,
+    session: SessionDep,
+    redis: RedisDep,
+) -> ServiceHealthOut:
+    service = await registry.get_service(session, user.organization_id, service_id)
+    cached = await health_cache.get_service_health(redis, service.id)
+    if cached is not None:
+        return ServiceHealthOut(
+            service_id=service.id,
+            status=ServiceStatus(cached["status"]),
+            active_incidents=int(cached["active_incidents"]),
+            updated_at=datetime.fromisoformat(cached["updated_at"]),
+            cache_hit=True,
+        )
+    computed_status, active_count = await alerting.refresh_service_health(
+        session, redis, service, has_telemetry=service.status != ServiceStatus.UNKNOWN.value
+    )
+    await session.commit()
+    return ServiceHealthOut(
+        service_id=service.id,
+        status=computed_status,
+        active_incidents=active_count,
+        updated_at=service.updated_at,
+        cache_hit=False,
+    )
 
 
 @router.patch("/{service_id}", response_model=ServiceOut)
