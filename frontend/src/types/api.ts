@@ -116,3 +116,61 @@ export interface AuditLog {
   ip_address: string | null;
   created_at: string;
 }
+
+export type TelemetryEventType = "log" | "trace" | "alert";
+export type LogSeverity = "debug" | "info" | "warning" | "error" | "critical";
+
+export interface TelemetryEvent {
+  id: string;
+  service_id: string;
+  event_type: TelemetryEventType;
+  severity: LogSeverity;
+  trace_id: string | null;
+  message: string;
+  attributes: Record<string, unknown>;
+  occurred_at: string;
+}
+
+export interface TelemetryEventCreate {
+  service_id: string;
+  event_type?: TelemetryEventType;
+  severity?: LogSeverity;
+  trace_id?: string | null;
+  message: string;
+  attributes?: Record<string, unknown>;
+  occurred_at?: string;
+}
+
+export interface MetricPoint {
+  id: number;
+  service_id: string;
+  name: string;
+  value: number;
+  labels: Record<string, unknown>;
+  recorded_at: string;
+}
+
+export interface MetricCreate {
+  service_id: string;
+  name: string;
+  value: number;
+  labels?: Record<string, unknown>;
+  recorded_at?: string;
+}
+
+export interface MetricSummary {
+  service_id: string;
+  name: string;
+  count: number;
+  min: number;
+  max: number;
+  avg: number;
+  latest: number;
+}
+
+export interface TraceTimeline {
+  trace_id: string;
+  event_count: number;
+  services_involved: string[];
+  events: TelemetryEvent[];
+}
