@@ -41,6 +41,16 @@ class Settings(BaseSettings):
     worker_retry_base_seconds: float = Field(default=0.25, gt=0.0, le=30.0)
     worker_idempotency_ttl_seconds: int = Field(default=86_400, ge=60)
 
+    # AI Investigation Engine (Phase 4). Defaults to offline MockRuleBasedProvider so the
+    # full LangGraph loop runs with real platform data even when no external API key is set.
+    llm_provider: str = "mock"
+    llm_model: str = ""
+    llm_api_key: str = ""
+    llm_base_url: str = ""
+    llm_timeout_seconds: float = Field(default=30.0, gt=1.0, le=120.0)
+    ai_max_steps: int = Field(default=6, ge=1, le=15)
+    ai_max_reflection_retries: int = Field(default=1, ge=0, le=2)
+
     # Rate limits (Redis-backed). Login is limited per (client IP + email) so one attacker
     # can't lock a victim out from elsewhere, plus a looser per-IP cap against email spraying.
     login_max_attempts: int = Field(default=5, ge=1)
