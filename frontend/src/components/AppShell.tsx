@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import {
   Activity,
   AlertTriangle,
+  Bot,
   FileText,
   LayoutGrid,
   LogOut,
@@ -23,6 +24,7 @@ import {
 const NAV_ITEMS = [
   { to: "/", label: "Overview", icon: LayoutGrid, end: true },
   { to: "/incidents", label: "Incidents", icon: AlertTriangle, end: false },
+  { to: "/assistant", label: "AI Assistant", icon: Bot, end: false },
   { to: "/monitoring", label: "Monitoring", icon: Activity, end: false },
   { to: "/logs", label: "Logs & Traces", icon: FileText, end: false },
   { to: "/services", label: "Services", icon: Server, end: false }
@@ -36,8 +38,8 @@ const CONNECTION_INDICATOR: Record<ConnectionStatus, { dot: string; label: strin
 };
 
 interface AlertToast {
+  kicker: string;
   title: string;
-  severity: string;
 }
 
 function AppShellLayout() {
@@ -48,12 +50,25 @@ function AppShellLayout() {
   useEffect(() => {
     let dismissTimer: number | null = null;
     const unsubscribe = subscribe((event) => {
-      if (event.type !== "incident.created") return;
-      const title =
-        typeof event.data?.title === "string" ? event.data.title : "New incident triggered";
-      const severity =
-        typeof event.data?.severity === "string" ? event.data.severity : "warning";
-      setToast({ title, severity });
+      if (event.type === "incident.created") {
+        const title =
+          typeof event.data?.title === "string" ? event.data.title : "New incident triggered";
+        const severity =
+          typeof event.data?.severity === "string" ? event.data.severity : "warning";
+        setToast({ kicker: `New ${severity} incident`, title });
+      } else if (event.type === "investigation.completed") {
+        const cause =
+          typeof event.data?.probable_root_cause === "string"
+            ? event.data.probable_root_cause
+            : "AI root-cause report is ready";
+        const verified = event.data?.evidence_verified === true;
+        setToast({
+          kicker: verified ? "AI investigation verified" : "AI investigation completed",
+          title: cause
+        });
+      } else {
+        return;
+      }
       if (dismissTimer !== null) window.clearTimeout(dismissTimer);
       dismissTimer = window.setTimeout(() => setToast(null), 8000);
     });
@@ -101,7 +116,6 @@ function AppShellLayout() {
               Upcoming Phases
             </p>
             <ul className="mt-2 space-y-1 px-1.5 text-xs text-slate-500">
-              <li>AI Root Cause Agent</li>
               <li>Dependency Graph</li>
               <li>Historical RAG</li>
               <li>Remediation Center</li>
@@ -149,7 +163,7 @@ function AppShellLayout() {
           <p className="text-xs text-slate-400">
             Workspace <span className="text-slate-600">/</span>{" "}
             <span className="text-slate-200 font-medium">
-              Event Processing &amp; Incidents (Phase 3)
+              AI Incident Investigation (Phase 4)
             </span>
           </p>
           <div className="flex items-center gap-3">
@@ -179,7 +193,7 @@ function AppShellLayout() {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-amber-400">
-                  New {toast.severity} incident
+                  {toast.kicker}
                 </p>
                 <p className="mt-0.5 truncate text-xs font-medium text-slate-100">{toast.title}</p>
               </div>

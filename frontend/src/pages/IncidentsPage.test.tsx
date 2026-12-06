@@ -79,6 +79,46 @@ describe("IncidentsPage", () => {
           );
         }
 
+        if (url.includes("/api/v1/incidents/inc-1/investigations") && method === "GET") {
+          return new Response(JSON.stringify([]), { status: 200 });
+        }
+
+        if (url.includes("/api/v1/incidents/inc-1/investigate") && method === "POST") {
+          return new Response(
+            JSON.stringify({
+              id: "rep-1",
+              incident_id: "inc-1",
+              summary: "Investigated Payment Service using 6 tools.",
+              affected_services: ["Payment Service"],
+              timeline: [],
+              probable_root_cause: "Database connection pool exhaustion in 'Payment Service'.",
+              supporting_evidence: [
+                {
+                  observation_id: "obs-2",
+                  tool: "fetch_metrics",
+                  finding: "error_rate_percent=24.0 (gt 5.0)",
+                  details: { observed: 24.0 }
+                }
+              ],
+              confidence_score: 0.88,
+              recommended_actions: [
+                {
+                  title: "Increase DB pool size",
+                  reason: "Pool saturated at 20/20",
+                  risk_level: "medium",
+                  requires_approval: true
+                }
+              ],
+              evidence_verified: true,
+              tool_calls_count: 6,
+              reflection_retries: 0,
+              llm_provider: "mock-rule-based",
+              created_at: "2026-12-05T10:06:00Z"
+            }),
+            { status: 201 }
+          );
+        }
+
         if (url.includes("/api/v1/incidents/inc-1/events") && method === "POST") {
           const body = JSON.parse(String(init?.body ?? "{}")) as { description: string };
           const created: IncidentEvent = {
@@ -199,6 +239,13 @@ describe("IncidentsPage", () => {
     expect(
       await screen.findByText("Rolled back canary deployment.")
     ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /run ai investigation/i }));
+    expect(
+      await screen.findByText(/Database connection pool exhaustion in 'Payment Service'/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText("Verified by tool evidence")).toBeInTheDocument();
+    expect(screen.getByText("Approval required")).toBeInTheDocument();
   });
 
   it("hides write controls for viewer role", async () => {
@@ -223,6 +270,9 @@ describe("IncidentsPage", () => {
           );
         }
         if (url.endsWith("/api/v1/services")) {
+          return new Response(JSON.stringify([]), { status: 200 });
+        }
+        if (url.includes("/api/v1/incidents/inc-1/investigations")) {
           return new Response(JSON.stringify([]), { status: 200 });
         }
         if (url.endsWith("/api/v1/incidents/inc-1")) {
@@ -283,6 +333,7 @@ describe("IncidentsPage", () => {
       expect(screen.getByText(/read-only access/i)).toBeInTheDocument();
     });
     expect(screen.queryByRole("button", { name: "Investigate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /run ai investigation/i })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Add timeline note")).not.toBeInTheDocument();
   });
 });

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { createPortal } from "react-dom";
 import { AlertTriangle, Plus, RefreshCw, Send, X } from "lucide-react";
 
+import { listIncidentInvestigations, triggerInvestigation } from "../api/ai";
 import { ApiError } from "../api/client";
 import {
   addIncidentNote,
@@ -11,6 +12,7 @@ import {
   updateIncident
 } from "../api/incidents";
 import { listServices } from "../api/services";
+import { InvestigationPanel } from "../components/InvestigationPanel";
 import { useAuth } from "../hooks/useAuth";
 import { useLiveEvents } from "../hooks/useLiveEvents";
 import type {
@@ -18,6 +20,7 @@ import type {
   IncidentDetail,
   IncidentEventType,
   IncidentStatus,
+  InvestigationReport,
   Service,
   Severity
 } from "../types/api";
@@ -82,6 +85,10 @@ export function IncidentsPage() {
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [addingNote, setAddingNote] = useState(false);
+  const [investigations, setInvestigations] = useState<InvestigationReport[]>([]);
+  const [investigationsLoading, setInvestigationsLoading] = useState(false);
+  const [runningInvestigation, setRunningInvestigation] = useState(false);
+  const [investigationError, setInvestigationError] = useState<string | null>(null);
 
   // Portaled manual incident creation drawer
   const [createOpen, setCreateOpen] = useState(false);
@@ -141,32 +148,70 @@ export function IncidentsPage() {
   const openDetailDrawer = useCallback(async (incidentId: string) => {
     setDetailLoading(true);
     setDetailError(null);
+    setInvestigationError(null);
+    setInvestigations([]);
+    setInvestigationsLoading(true);
     setNoteText("");
     try {
-      const detail = await getIncidentDetail(incidentId);
+      const [detail, reports] = await Promise.all([
+        getIncidentDetail(incidentId),
+        listIncidentInvestigations(incidentId).catch(() => [])
+      ]);
       setActiveIncident(detail);
+      setInvestigations(reports);
     } catch (err) {
       setDetailError(err instanceof ApiError ? err.message : "Unable to load incident details");
     } finally {
       setDetailLoading(false);
+      setInvestigationsLoading(false);
     }
   }, []);
 
-  // Refresh live when incident.created or incident.updated arrives over /ws/live
+  // Refresh live when incident or investigation events arrive over /ws/live
   useEffect(() => {
     return subscribe((event) => {
-      if (event.type !== "incident.created" && event.type !== "incident.updated") {
+      if (
+        event.type !== "incident.created" &&
+        event.type !== "incident.updated" &&
+        event.type !== "investigation.completed"
+      ) {
         return;
       }
-      void loadIncidents();
+      if (event.type !== "investigation.completed") {
+        void loadIncidents();
+      }
       const eventIncidentId = event.data?.incident_id;
       if (activeIncident && typeof eventIncidentId === "string" && eventIncidentId === activeIncident.id) {
-        void getIncidentDetail(activeIncident.id)
-          .then((fresh) => setActiveIncident(fresh))
+        void Promise.all([
+          getIncidentDetail(activeIncident.id),
+          listIncidentInvestigations(activeIncident.id).catch(() => [])
+        ])
+          .then(([fresh, reports]) => {
+            setActiveIncident(fresh);
+            setInvestigations(reports);
+          })
           .catch(() => {});
       }
     });
   }, [subscribe, loadIncidents, activeIncident]);
+
+  async function handleRunInvestigation() {
+    if (!activeIncident || !canOperate) return;
+    setRunningInvestigation(true);
+    setInvestigationError(null);
+    try {
+      const created = await triggerInvestigation(activeIncident.id);
+      setInvestigations((prev) => [created, ...prev]);
+      const freshDetail = await getIncidentDetail(activeIncident.id);
+      setActiveIncident(freshDetail);
+    } catch (err) {
+      setInvestigationError(
+        err instanceof ApiError ? err.message : "AI investigation failed to complete"
+      );
+    } finally {
+      setRunningInvestigation(false);
+    }
+  }
 
   async function handleStatusTransition(nextStatus: IncidentStatus) {
     if (!activeIncident || !canOperate) return;
@@ -596,6 +641,15 @@ export function IncidentsPage() {
                         </p>
                       )}
                     </div>
+
+                    <InvestigationPanel
+                      reports={investigations}
+                      loading={investigationsLoading}
+                      running={runningInvestigation}
+                      error={investigationError}
+                      canOperate={canOperate}
+                      onRunInvestigation={() => void handleRunInvestigation()}
+                    />
 
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
