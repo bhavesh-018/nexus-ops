@@ -104,10 +104,10 @@ export function LogsTracesPage() {
     <div className="space-y-5 animate-fade-up">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">
-            Logs &amp; Traces Explorer
+          <h1 className="text-lg font-semibold tracking-[-0.015em] text-slate-100">
+            Logs &amp; Traces
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-0.5 text-xs text-slate-400">
             Search structured events and correlate cross-service requests by <code className="font-mono text-slate-300">trace_id</code>.
           </p>
         </div>

@@ -15,6 +15,7 @@ import { Link } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { createDependency, deleteDependency, getDependencyGraph } from "../api/dependencies";
 import { computeLayeredLayout, upstreamBlastRadius } from "../components/graphLayout";
+import { MetricStrip } from "../components/MetricStrip";
 import {
   ServiceNodeCard,
   type NodeHighlight,
@@ -227,26 +228,36 @@ export function DependencyGraphPage() {
   const unhealthyCount = nodes.filter((n) => n.status === "down" || n.status === "degraded").length;
   const impactedCount = nodes.filter((n) => n.impacted_by_dependency).length;
   const kpis = [
-    { label: "Services", value: nodes.length, note: "Graph nodes" },
-    { label: "Dependencies", value: edges.length, note: "Directed edges" },
-    { label: "Unhealthy", value: unhealthyCount, note: "Degraded or down" },
-    { label: "Impacted Upstream", value: impactedCount, note: "Via hard dependencies" }
+    { label: "Services", value: nodes.length, detail: "Topology nodes", tone: "neutral" as const },
+    { label: "Dependencies", value: edges.length, detail: "Directed edges", tone: "neutral" as const },
+    {
+      label: "Unhealthy",
+      value: unhealthyCount,
+      detail: "Degraded or down",
+      tone: unhealthyCount > 0 ? ("danger" as const) : ("success" as const)
+    },
+    {
+      label: "Impacted Upstream",
+      value: impactedCount,
+      detail: "Hard dependencies",
+      tone: impactedCount > 0 ? ("warning" as const) : ("neutral" as const)
+    }
   ];
 
   return (
     <div className="space-y-5 animate-fade-up">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">Dependency Graph</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Service call topology with live health and failure propagation along hard dependencies.
+          <h1 className="text-lg font-semibold tracking-[-0.015em] text-slate-100">Service Map</h1>
+          <p className="mt-0.5 text-xs text-slate-400">
+            Service call topology with live health posture and upstream failure propagation.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => void loadGraph()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
+            className="inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
@@ -255,7 +266,7 @@ export function DependencyGraphPage() {
             <button
               type="button"
               onClick={openDrawer}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500"
+              className="inline-flex items-center gap-1.5 rounded-[5px] bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500"
             >
               <Plus className="h-3.5 w-3.5" />
               Add dependency
@@ -264,17 +275,7 @@ export function DependencyGraphPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpis.map((item) => (
-          <div key={item.label} className="rounded-lg border border-border bg-surface p-4">
-            <p className="text-xs font-medium text-slate-400">{item.label}</p>
-            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-100">
-              {loading ? "—" : item.value}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500">{item.note}</p>
-          </div>
-        ))}
-      </div>
+      <MetricStrip items={kpis} loading={loading} />
 
       {error && (
         <div
@@ -320,7 +321,7 @@ export function DependencyGraphPage() {
               </span>
               <span className="ml-auto text-slate-500">Click a service to preview its blast radius</span>
             </div>
-            <div className="h-[540px]" data-testid="dependency-graph-canvas">
+            <div className="h-[580px]" data-testid="dependency-graph-canvas">
               <ReactFlow
                 nodes={flowNodes}
                 edges={flowEdges}
@@ -333,9 +334,9 @@ export function DependencyGraphPage() {
                 minZoom={0.3}
                 maxZoom={1.75}
                 colorMode="dark"
-                style={{ background: "#0b0d11" }}
+                style={{ background: "#0a0c10" }}
               >
-                <Background color="#252b36" gap={20} size={1} />
+                <Background color="#1d232f" gap={22} size={1} />
                 <Controls showInteractive={false} />
               </ReactFlow>
             </div>

@@ -276,7 +276,7 @@ describe("IncidentsPage", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /save & embed rca/i }));
     expect(
-      await screen.findByText(/confirmed rca embedded into pgvector/i)
+      await screen.findByText(/confirmed rca saved and indexed/i)
     ).toBeInTheDocument();
   });
 

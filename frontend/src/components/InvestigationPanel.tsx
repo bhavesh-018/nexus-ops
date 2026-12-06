@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, ChevronDown, ChevronRight, ShieldAlert, Sparkles } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, ChevronRight, Cpu, ShieldAlert } from "lucide-react";
 
 import type { InvestigationReport } from "../types/api";
 
@@ -37,9 +37,9 @@ export function InvestigationPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-3.5 w-3.5 text-blue-400" />
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-            AI Root-Cause Investigation
+          <Cpu className="h-3.5 w-3.5 text-slate-400" />
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-300">
+            Root-Cause Investigation
           </h3>
         </div>
 
@@ -64,10 +64,10 @@ export function InvestigationPanel({
               type="button"
               disabled={running}
               onClick={onRunInvestigation}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-[5px] bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500 disabled:opacity-50"
             >
-              <Sparkles className="h-3 w-3" />
-              {running ? "Investigating..." : report ? "Re-run AI Investigation" : "Run AI Investigation"}
+              <Cpu className="h-3 w-3" />
+              {running ? "Analyzing..." : report ? "Re-run AI Investigation" : "Run AI Investigation"}
             </button>
           )}
         </div>
@@ -86,11 +86,11 @@ export function InvestigationPanel({
         <p className="text-xs text-slate-500">Loading AI investigation reports...</p>
       ) : !report ? (
         <div className="rounded border border-dashed border-border bg-surface/50 px-3.5 py-5 text-center space-y-1">
-          <p className="text-xs font-medium text-slate-300">No AI investigation run yet</p>
+          <p className="text-xs font-medium text-slate-300">No investigation report yet</p>
           <p className="text-[11px] text-slate-500">
             {canOperate
-              ? "Run the LangGraph agent to inspect live health, metrics, logs, traces, and history."
-              : "An operator or admin can trigger an AI root-cause investigation for this incident."}
+              ? "Run an automated investigation across service health, metrics, logs, traces, and prior RCAs."
+              : "An operator or admin can trigger a root-cause investigation for this incident."}
           </p>
         </div>
       ) : (

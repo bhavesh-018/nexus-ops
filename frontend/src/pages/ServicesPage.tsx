@@ -212,9 +212,9 @@ export function ServicesPage() {
     <div className="space-y-5 animate-fade-up">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">Services</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Register microservices and manage per-metric alert thresholds.
+          <h1 className="text-lg font-semibold tracking-[-0.015em] text-slate-100">Services</h1>
+          <p className="mt-0.5 text-xs text-slate-400">
+            Service catalog and per-metric alert threshold configuration.
           </p>
         </div>
 

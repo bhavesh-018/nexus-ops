@@ -4,10 +4,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: "#0b0d11",
-        surface: "#11141b",
-        panel: "#171b24",
-        border: "#252b36"
+        canvas: "#0a0c10",
+        surface: "#10131a",
+        panel: "#161a23",
+        border: "#222733"
+      },
+      fontFamily: {
+        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", '"Segoe UI"', "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
       }
     }
   },

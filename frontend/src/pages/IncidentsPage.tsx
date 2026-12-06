@@ -14,6 +14,7 @@ import {
 import { recordIncidentResolution } from "../api/knowledge";
 import { listServices } from "../api/services";
 import { InvestigationPanel } from "../components/InvestigationPanel";
+import { MetricStrip } from "../components/MetricStrip";
 import { useAuth } from "../hooks/useAuth";
 import { useLiveEvents } from "../hooks/useLiveEvents";
 import type {
@@ -299,7 +300,7 @@ export function IncidentsPage() {
         steps_taken: steps
       });
       setResolutionFormOpen(false);
-      setResolutionNotice("Confirmed RCA embedded into pgvector historical knowledge.");
+      setResolutionNotice("Confirmed RCA saved and indexed for future incident correlation.");
       const [freshDetail] = await Promise.all([
         getIncidentDetail(activeIncident.id),
         loadIncidents()
@@ -352,10 +353,25 @@ export function IncidentsPage() {
   }, [incidents]);
 
   const kpis = [
-    { label: "Open", value: counts.open, note: "Awaiting triage" },
-    { label: "Investigating", value: counts.investigating, note: "Active root-cause work" },
-    { label: "Mitigated", value: counts.mitigated, note: "Impact contained" },
-    { label: "Resolved", value: counts.resolved, note: "Closed incidents" }
+    {
+      label: "Open",
+      value: counts.open,
+      detail: "Awaiting triage",
+      tone: counts.open > 0 ? ("danger" as const) : ("neutral" as const)
+    },
+    {
+      label: "Investigating",
+      value: counts.investigating,
+      detail: "In progress",
+      tone: counts.investigating > 0 ? ("warning" as const) : ("neutral" as const)
+    },
+    { label: "Mitigated", value: counts.mitigated, detail: "Impact contained", tone: "neutral" as const },
+    {
+      label: "Resolved",
+      value: counts.resolved,
+      detail: "Closed",
+      tone: counts.resolved > 0 ? ("success" as const) : ("neutral" as const)
+    }
   ];
 
   const transitionActions: Array<{ label: string; next: IncidentStatus }> = useMemo(() => {
@@ -386,9 +402,9 @@ export function IncidentsPage() {
     <div className="space-y-5 animate-fade-up">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">Incidents</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Live threshold alerts, manual incidents, lifecycle transitions, and chronological timelines.
+          <h1 className="text-lg font-semibold tracking-[-0.015em] text-slate-100">Incidents</h1>
+          <p className="mt-0.5 text-xs text-slate-400">
+            Threshold alerts, manual incidents, lifecycle transitions, and root-cause analysis.
           </p>
         </div>
 
@@ -396,7 +412,7 @@ export function IncidentsPage() {
           <button
             type="button"
             onClick={() => void loadIncidents()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
+            className="inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
@@ -409,7 +425,7 @@ export function IncidentsPage() {
                 setCreateError(null);
                 setCreateOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500"
+              className="inline-flex items-center gap-1.5 rounded-[5px] bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500"
             >
               <Plus className="h-3.5 w-3.5" />
               Open incident
@@ -418,20 +434,7 @@ export function IncidentsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpis.map((item) => (
-          <div
-            key={item.label}
-            className="rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover:border-slate-600"
-          >
-            <p className="text-xs font-medium text-slate-400">{item.label}</p>
-            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-100">
-              {loading ? "—" : item.value}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500">{item.note}</p>
-          </div>
-        ))}
-      </div>
+      <MetricStrip items={kpis} loading={loading} />
 
       <div className="flex flex-wrap items-center gap-2.5">
         <select
