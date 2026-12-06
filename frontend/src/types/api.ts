@@ -241,11 +241,64 @@ export type LiveEventType =
   | "pong"
   | "incident.created"
   | "incident.updated"
-  | "service.health_updated";
+  | "service.health_updated"
+  | "investigation.completed";
 
 export interface LiveEvent {
   type: LiveEventType | string;
   organization_id?: string;
   ts?: string;
   data?: Record<string, unknown>;
+}
+
+export interface EvidenceItem {
+  observation_id: string;
+  tool: string;
+  finding: string;
+  details?: Record<string, unknown>;
+}
+
+export interface RecommendedActionItem {
+  title: string;
+  reason: string;
+  risk_level?: string;
+  requires_approval: boolean;
+}
+
+export interface InvestigationReport {
+  id: string;
+  incident_id: string;
+  summary: string;
+  affected_services: string[];
+  timeline: Array<{ timestamp?: string; source?: string; summary?: string }>;
+  probable_root_cause: string;
+  supporting_evidence: EvidenceItem[];
+  confidence_score: number;
+  recommended_actions: RecommendedActionItem[];
+  evidence_verified: boolean;
+  tool_calls_count: number;
+  reflection_retries: number;
+  llm_provider: string;
+  created_at: string;
+}
+
+export interface AssistantAskRequest {
+  question: string;
+  service_id?: string | null;
+  incident_id?: string | null;
+}
+
+export interface AssistantCitation {
+  tool: string;
+  summary: string;
+  details: Record<string, unknown>;
+}
+
+export interface AssistantAskResponse {
+  question: string;
+  answer: string;
+  evidence_backed: boolean;
+  citations: AssistantCitation[];
+  suggested_followups: string[];
+  llm_provider: string;
 }
