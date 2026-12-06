@@ -1,3 +1,7 @@
+<p>
+  <img src="frontend/public/nexusops-logo.svg" alt="NexusOps" height="36" />
+</p>
+
 # NexusOps
 
 AI-powered cloud operations and incident intelligence platform.

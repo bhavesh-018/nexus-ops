@@ -20,6 +20,7 @@ import {
   useLiveEvents,
   type ConnectionStatus
 } from "../hooks/useLiveEvents";
+import { NexusLogo } from "./NexusLogo";
 
 const NAV_GROUPS = [
   {
@@ -126,21 +127,8 @@ function AppShellLayout() {
   return (
     <div className="h-screen overflow-hidden bg-canvas text-slate-100 flex">
       <aside className="w-[228px] shrink-0 h-full border-r border-border bg-surface flex flex-col">
-        <div className="h-12 shrink-0 px-4 border-b border-border flex items-center gap-2.5">
-          <div className="flex h-6 w-6 items-center justify-center rounded-[5px] bg-slate-100 text-canvas">
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-              <path
-                d="M3 12.5V3.5L13 12.5V3.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="square"
-                strokeLinejoin="miter"
-              />
-            </svg>
-          </div>
-          <span className="text-[13px] font-semibold tracking-[-0.01em] text-slate-100">
-            NexusOps
-          </span>
+        <div className="h-12 shrink-0 px-4 border-b border-border flex items-center">
+          <NexusLogo size="sm" />
         </div>
 
         <nav

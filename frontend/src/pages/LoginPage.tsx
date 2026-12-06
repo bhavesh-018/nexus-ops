@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 import { ApiError } from "../api/client";
+import { NexusLogo } from "../components/NexusLogo";
 import { useAuth } from "../hooks/useAuth";
 
 type Mode = "login" | "register";
@@ -45,22 +46,8 @@ export function LoginPage() {
   return (
     <div className="min-h-screen bg-canvas text-slate-100 flex flex-col justify-center px-4 py-12">
       <div className="mx-auto w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-slate-100 text-canvas">
-            <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true">
-              <path
-                d="M3 12.5V3.5L13 12.5V3.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="square"
-                strokeLinejoin="miter"
-              />
-            </svg>
-          </div>
-          <div>
-            <p className="text-sm font-semibold tracking-[-0.015em] text-slate-100">NexusOps</p>
-            <p className="text-xs text-slate-500">Cloud Operations &amp; Incident Intelligence</p>
-          </div>
+        <div className="mb-8">
+          <NexusLogo size="md" subtitle="Cloud Operations & Incident Intelligence" />
         </div>
 
         <div className="rounded-lg border border-border bg-surface p-6">
