@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, status
 
-from app.api.deps import ClientIp, OperatorUser, RedisDep, SessionDep, ViewerUser
+from app.api.deps import ClientIp, OperatorUser, RedisDep, SessionDep, SettingsDep, ViewerUser
 from app.models.enums import IncidentStatus, Severity
 from app.schemas.incident import (
     IncidentCreate,
@@ -13,7 +13,9 @@ from app.schemas.incident import (
     IncidentOut,
     IncidentUpdate,
 )
+from app.schemas.investigation import InvestigationReportOut
 from app.services import incidents as incident_service
+from app.services import investigations as investigation_service
 
 router = APIRouter(prefix="/incidents", tags=["incidents"])
 
@@ -95,3 +97,40 @@ async def add_incident_note(
 ) -> IncidentEventOut:
     event = await incident_service.add_incident_note(session, operator, incident_id, body, ip)
     return IncidentEventOut.model_validate(event)
+
+
+@router.post(
+    "/{incident_id}/investigate",
+    response_model=InvestigationReportOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def trigger_incident_investigation(
+    incident_id: uuid.UUID,
+    operator: OperatorUser,
+    session: SessionDep,
+    redis: RedisDep,
+    settings: SettingsDep,
+    ip: ClientIp,
+) -> InvestigationReportOut:
+    report = await investigation_service.run_and_persist_investigation(
+        session,
+        redis,
+        settings,
+        organization_id=operator.organization_id,
+        incident_id=incident_id,
+        actor_id=operator.id,
+        ip_address=ip,
+    )
+    return InvestigationReportOut.model_validate(report)
+
+
+@router.get("/{incident_id}/investigations", response_model=list[InvestigationReportOut])
+async def list_incident_investigations(
+    incident_id: uuid.UUID,
+    user: ViewerUser,
+    session: SessionDep,
+) -> list[InvestigationReportOut]:
+    rows = await investigation_service.list_incident_investigations(
+        session, user.organization_id, incident_id
+    )
+    return [InvestigationReportOut.model_validate(row) for row in rows]

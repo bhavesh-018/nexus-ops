@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     kafka_incident_topic: str = "incident.created"
     kafka_dlq_topic: str = "telemetry.dlq"
     kafka_consumer_group: str = "nexusops-telemetry-worker"
+    kafka_ai_dlq_topic: str = "ai.investigations.dlq"
+    kafka_ai_consumer_group: str = "nexusops-ai-worker"
     worker_max_retries: int = Field(default=3, ge=1, le=10)
     worker_retry_base_seconds: float = Field(default=0.25, gt=0.0, le=30.0)
     worker_idempotency_ttl_seconds: int = Field(default=86_400, ge=60)
