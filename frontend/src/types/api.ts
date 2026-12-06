@@ -302,3 +302,48 @@ export interface AssistantAskResponse {
   suggested_followups: string[];
   llm_provider: string;
 }
+
+export type DependencyProtocol = "http" | "grpc" | "sql" | "kafka" | "redis" | "queue";
+export type DependencyCriticality = "hard" | "soft";
+
+export interface ServiceDependency {
+  id: string;
+  source_service_id: string;
+  target_service_id: string;
+  protocol: DependencyProtocol;
+  criticality: DependencyCriticality;
+  created_at: string;
+}
+
+export interface DependencyCreate {
+  source_service_id: string;
+  target_service_id: string;
+  protocol?: DependencyProtocol;
+  criticality?: DependencyCriticality;
+}
+
+export interface GraphServiceNode {
+  id: string;
+  name: string;
+  slug: string;
+  environment: Environment;
+  tier: Tier;
+  status: ServiceStatus;
+  active_incidents: number;
+  impacted_by_dependency: boolean;
+  impact_reason: string | null;
+}
+
+export interface BlastRadiusReport {
+  root_service_id: string;
+  root_service_name: string;
+  root_status: ServiceStatus;
+  impacted_service_ids: string[];
+  impacted_service_names: string[];
+}
+
+export interface DependencyGraph {
+  nodes: GraphServiceNode[];
+  edges: ServiceDependency[];
+  blast_radius: BlastRadiusReport[];
+}
