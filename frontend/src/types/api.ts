@@ -347,3 +347,43 @@ export interface DependencyGraph {
   edges: ServiceDependency[];
   blast_radius: BlastRadiusReport[];
 }
+
+export type KnowledgeDocType = "runbook" | "architecture" | "postmortem";
+
+export interface IncidentResolutionCreate {
+  root_cause_confirmed: string;
+  resolution_summary: string;
+  steps_taken?: string[];
+}
+
+export interface IncidentResolution {
+  id: string;
+  incident_id: string;
+  incident_title: string | null;
+  service_id: string | null;
+  service_name: string | null;
+  severity: string | null;
+  root_cause_confirmed: string;
+  resolution_summary: string;
+  steps_taken: string[];
+  similarity_score: number | null;
+  created_at: string;
+}
+
+export interface KnowledgeDocumentCreate {
+  title: string;
+  doc_type: KnowledgeDocType;
+  content: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface KnowledgeDocument {
+  id: string;
+  organization_id: string;
+  title: string;
+  doc_type: KnowledgeDocType;
+  content: string;
+  metadata: Record<string, unknown>;
+  similarity_score: number | null;
+  created_at: string;
+}

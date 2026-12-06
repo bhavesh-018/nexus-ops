@@ -4,6 +4,7 @@ import { AppShell } from "./components/AppShell";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { AssistantPage } from "./pages/AssistantPage";
 import { DependencyGraphPage } from "./pages/DependencyGraphPage";
+import { HistoryKnowledgePage } from "./pages/HistoryKnowledgePage";
 import { IncidentsPage } from "./pages/IncidentsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { LogsTracesPage } from "./pages/LogsTracesPage";
@@ -40,6 +41,7 @@ function AppRoutes() {
         <Route path="/monitoring" element={<MonitoringPage />} />
         <Route path="/logs" element={<LogsTracesPage />} />
         <Route path="/graph" element={<DependencyGraphPage />} />
+        <Route path="/history" element={<HistoryKnowledgePage />} />
         <Route path="/services" element={<ServicesPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import {
   Activity,
   AlertTriangle,
+  BookOpen,
   Bot,
   FileText,
   LayoutGrid,
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { to: "/monitoring", label: "Monitoring", icon: Activity, end: false },
   { to: "/logs", label: "Logs & Traces", icon: FileText, end: false },
   { to: "/graph", label: "Dependency Graph", icon: Network, end: false },
+  { to: "/history", label: "Historical RAG", icon: BookOpen, end: false },
   { to: "/services", label: "Services", icon: Server, end: false }
 ];
 
@@ -118,7 +120,6 @@ function AppShellLayout() {
               Upcoming Phases
             </p>
             <ul className="mt-2 space-y-1 px-1.5 text-xs text-slate-500">
-              <li>Historical RAG</li>
               <li>Remediation Center</li>
             </ul>
           </div>

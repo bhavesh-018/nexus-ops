@@ -119,6 +119,26 @@ describe("IncidentsPage", () => {
           );
         }
 
+        if (url.includes("/api/v1/incidents/inc-1/resolution") && method === "POST") {
+          incidentStatus = "resolved";
+          return new Response(
+            JSON.stringify({
+              id: "res-1",
+              incident_id: "inc-1",
+              incident_title: "High error rate on Payment Service",
+              service_id: "s1",
+              service_name: "Payment Service",
+              severity: "critical",
+              root_cause_confirmed: "DB pool exhausted at 20/20",
+              resolution_summary: "Scaled pool to 60",
+              steps_taken: ["Scaled pool"],
+              similarity_score: null,
+              created_at: "2026-12-05T10:07:00Z"
+            }),
+            { status: 201 }
+          );
+        }
+
         if (url.includes("/api/v1/incidents/inc-1/events") && method === "POST") {
           const body = JSON.parse(String(init?.body ?? "{}")) as { description: string };
           const created: IncidentEvent = {
@@ -246,6 +266,18 @@ describe("IncidentsPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Verified by tool evidence")).toBeInTheDocument();
     expect(screen.getByText("Approval required")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /record confirmed rca/i }));
+    fireEvent.change(screen.getByLabelText("Confirmed Root Cause"), {
+      target: { value: "DB pool exhausted at 20/20" }
+    });
+    fireEvent.change(screen.getByLabelText("Resolution Summary"), {
+      target: { value: "Scaled pool to 60" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /save & embed rca/i }));
+    expect(
+      await screen.findByText(/confirmed rca embedded into pgvector/i)
+    ).toBeInTheDocument();
   });
 
   it("hides write controls for viewer role", async () => {
@@ -334,6 +366,7 @@ describe("IncidentsPage", () => {
     });
     expect(screen.queryByRole("button", { name: "Investigate" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /run ai investigation/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /record confirmed rca/i })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Add timeline note")).not.toBeInTheDocument();
   });
 });

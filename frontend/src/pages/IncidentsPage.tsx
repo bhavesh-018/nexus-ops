@@ -11,6 +11,7 @@ import {
   listIncidents,
   updateIncident
 } from "../api/incidents";
+import { recordIncidentResolution } from "../api/knowledge";
 import { listServices } from "../api/services";
 import { InvestigationPanel } from "../components/InvestigationPanel";
 import { useAuth } from "../hooks/useAuth";
@@ -89,6 +90,12 @@ export function IncidentsPage() {
   const [investigationsLoading, setInvestigationsLoading] = useState(false);
   const [runningInvestigation, setRunningInvestigation] = useState(false);
   const [investigationError, setInvestigationError] = useState<string | null>(null);
+  const [resolutionFormOpen, setResolutionFormOpen] = useState(false);
+  const [resRootCause, setResRootCause] = useState("");
+  const [resSummary, setResSummary] = useState("");
+  const [resSteps, setResSteps] = useState("");
+  const [savingResolution, setSavingResolution] = useState(false);
+  const [resolutionNotice, setResolutionNotice] = useState<string | null>(null);
 
   // Portaled manual incident creation drawer
   const [createOpen, setCreateOpen] = useState(false);
@@ -151,6 +158,11 @@ export function IncidentsPage() {
     setInvestigationError(null);
     setInvestigations([]);
     setInvestigationsLoading(true);
+    setResolutionFormOpen(false);
+    setResolutionNotice(null);
+    setResRootCause("");
+    setResSummary("");
+    setResSteps("");
     setNoteText("");
     try {
       const [detail, reports] = await Promise.all([
@@ -266,6 +278,37 @@ export function IncidentsPage() {
       setDetailError(err instanceof ApiError ? err.message : "Failed to add note");
     } finally {
       setAddingNote(false);
+    }
+  }
+
+  async function handleRecordResolution(e: FormEvent) {
+    e.preventDefault();
+    if (!activeIncident || !canOperate) return;
+    if (resRootCause.trim().length < 5 || resSummary.trim().length < 5) return;
+    setSavingResolution(true);
+    setDetailError(null);
+    setResolutionNotice(null);
+    try {
+      const steps = resSteps
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      await recordIncidentResolution(activeIncident.id, {
+        root_cause_confirmed: resRootCause.trim(),
+        resolution_summary: resSummary.trim(),
+        steps_taken: steps
+      });
+      setResolutionFormOpen(false);
+      setResolutionNotice("Confirmed RCA embedded into pgvector historical knowledge.");
+      const [freshDetail] = await Promise.all([
+        getIncidentDetail(activeIncident.id),
+        loadIncidents()
+      ]);
+      setActiveIncident(freshDetail);
+    } catch (err) {
+      setDetailError(err instanceof ApiError ? err.message : "Failed to save confirmed resolution");
+    } finally {
+      setSavingResolution(false);
     }
   }
 
@@ -618,22 +661,110 @@ export function IncidentsPage() {
                       </div>
 
                       {canOperate ? (
-                        <div className="flex flex-wrap gap-2">
-                          {transitionActions.map(({ label, next }) => (
+                        <div className="space-y-3">
+                          <div className="flex flex-wrap gap-2">
+                            {transitionActions.map(({ label, next }) => (
+                              <button
+                                key={next}
+                                type="button"
+                                disabled={updatingStatus}
+                                onClick={() => void handleStatusTransition(next)}
+                                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
+                                  next === "resolved"
+                                    ? "bg-blue-600 text-white hover:bg-blue-500"
+                                    : "border border-border bg-panel text-slate-200 hover:border-slate-500 hover:text-white"
+                                }`}
+                              >
+                                {label}
+                              </button>
+                            ))}
                             <button
-                              key={next}
                               type="button"
-                              disabled={updatingStatus}
-                              onClick={() => void handleStatusTransition(next)}
-                              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
-                                next === "resolved"
-                                  ? "bg-blue-600 text-white hover:bg-blue-500"
-                                  : "border border-border bg-panel text-slate-200 hover:border-slate-500 hover:text-white"
-                              }`}
+                              onClick={() => setResolutionFormOpen((prev) => !prev)}
+                              className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
                             >
-                              {label}
+                              {resolutionFormOpen ? "Cancel RCA" : "Record Confirmed RCA"}
                             </button>
-                          ))}
+                          </div>
+
+                          {resolutionNotice && (
+                            <p className="rounded border border-emerald-900/70 bg-emerald-950/40 px-2.5 py-1.5 text-[11px] text-emerald-300">
+                              {resolutionNotice}
+                            </p>
+                          )}
+
+                          {resolutionFormOpen && (
+                            <form
+                              onSubmit={handleRecordResolution}
+                              className="space-y-2.5 border-t border-border pt-3"
+                            >
+                              <div>
+                                <label
+                                  htmlFor="rca-root-cause"
+                                  className="block text-[11px] font-medium text-slate-300"
+                                >
+                                  Confirmed Root Cause
+                                </label>
+                                <input
+                                  id="rca-root-cause"
+                                  type="text"
+                                  required
+                                  minLength={5}
+                                  value={resRootCause}
+                                  onChange={(e) => setResRootCause(e.target.value)}
+                                  placeholder="e.g., PostgreSQL connection pool exhausted at 20/20"
+                                  className="mt-1 w-full rounded border border-border bg-surface px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label
+                                  htmlFor="rca-summary"
+                                  className="block text-[11px] font-medium text-slate-300"
+                                >
+                                  Resolution Summary
+                                </label>
+                                <textarea
+                                  id="rca-summary"
+                                  rows={2}
+                                  required
+                                  minLength={5}
+                                  value={resSummary}
+                                  onChange={(e) => setResSummary(e.target.value)}
+                                  placeholder="How was the incident resolved and verified?"
+                                  className="mt-1 w-full rounded border border-border bg-surface px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label
+                                  htmlFor="rca-steps"
+                                  className="block text-[11px] font-medium text-slate-300"
+                                >
+                                  Steps Taken (one per line, optional)
+                                </label>
+                                <textarea
+                                  id="rca-steps"
+                                  rows={2}
+                                  value={resSteps}
+                                  onChange={(e) => setResSteps(e.target.value)}
+                                  placeholder="Scaled PgBouncer pool to 60&#10;Verified p95 latency recovered"
+                                  className="mt-1 w-full rounded border border-border bg-surface px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                                />
+                              </div>
+                              <div className="flex justify-end">
+                                <button
+                                  type="submit"
+                                  disabled={
+                                    savingResolution ||
+                                    resRootCause.trim().length < 5 ||
+                                    resSummary.trim().length < 5
+                                  }
+                                  className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+                                >
+                                  {savingResolution ? "Embedding..." : "Save & Embed RCA"}
+                                </button>
+                              </div>
+                            </form>
+                          )}
                         </div>
                       ) : (
                         <p className="text-xs text-slate-500">
