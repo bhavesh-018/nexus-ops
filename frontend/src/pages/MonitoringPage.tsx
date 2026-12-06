@@ -19,6 +19,7 @@ import {
   listMetrics,
   summarizeMetrics
 } from "../api/telemetry";
+import { MetricStrip } from "../components/MetricStrip";
 import { StatusBadge } from "../components/StatusBadge";
 import { useAuth } from "../hooks/useAuth";
 import type { MetricPoint, MetricSummary, Service } from "../types/api";
@@ -235,11 +236,11 @@ export function MonitoringPage() {
     <div className="space-y-6 animate-fade-up">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">
-            Infrastructure Monitoring
+          <h1 className="text-lg font-semibold tracking-[-0.015em] text-slate-100">
+            Metrics
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Time-series performance metrics and live Prometheus/Grafana links.
+          <p className="mt-0.5 text-xs text-slate-400">
+            Time-series performance metrics with Prometheus and Grafana drill-downs.
           </p>
         </div>
 
@@ -374,8 +375,9 @@ export function MonitoringPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[
+          <MetricStrip
+            loading={loading}
+            items={[
               {
                 label: "Latest",
                 value: activeSummary
@@ -394,18 +396,8 @@ export function MonitoringPage() {
                 label: "Samples",
                 value: activeSummary ? String(activeSummary.count) : "0"
               }
-            ].map((card) => (
-              <div
-                key={card.label}
-                className="rounded-lg border border-border bg-surface p-4 transition-colors hover:border-slate-600"
-              >
-                <p className="text-xs font-medium text-slate-400">{card.label}</p>
-                <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-100">
-                  {loading ? "—" : card.value}
-                </p>
-              </div>
-            ))}
-          </div>
+            ]}
+          />
 
           <section className="rounded-lg border border-border bg-surface p-5">
             <div className="mb-4 flex items-center justify-between">

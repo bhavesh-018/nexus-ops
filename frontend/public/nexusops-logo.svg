@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 36" fill="none">
+  <rect x="1.75" y="2.75" width="30.5" height="30.5" rx="7" fill="#10131a" stroke="#252c39" stroke-width="1.5" />
+  <path
+    d="M10 24.5V11.5L24 24.5V15.5"
+    stroke="#f1f5f9"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="10" cy="24.5" r="2.1" fill="#f1f5f9" />
+  <circle cx="24" cy="11.5" r="2.6" fill="#2563eb" />
+  <text
+    x="44"
+    y="23.5"
+    fill="#f1f5f9"
+    font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    font-size="17"
+    font-weight="600"
+    letter-spacing="-0.02em"
+  >
+    NexusOps
+  </text>
+</svg>

@@ -126,7 +126,7 @@ describe("MonitoringPage", () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText("Infrastructure Monitoring")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Metrics" })).toBeInTheDocument();
     expect(await screen.findAllByText("185.0 ms")).toHaveLength(2);
     expect(screen.getAllByText("260.0 ms")).toHaveLength(2);
 
@@ -148,7 +148,7 @@ describe("MonitoringPage", () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText("Infrastructure Monitoring")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Metrics" })).toBeInTheDocument();
     expect(await screen.findAllByText("185.0 ms")).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Emit sample burst" })).not.toBeInTheDocument();
   });

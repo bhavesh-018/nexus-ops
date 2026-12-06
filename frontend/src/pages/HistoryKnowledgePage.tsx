@@ -103,7 +103,7 @@ export function HistoryKnowledgePage() {
 
   async function handleDeleteDoc(docId: string) {
     if (!canOperate) return;
-    if (!window.confirm("Delete this knowledge document from pgvector?")) return;
+    if (!window.confirm("Delete this knowledge document?")) return;
     try {
       await deleteKnowledgeDocument(docId);
       await loadData();
@@ -116,11 +116,11 @@ export function HistoryKnowledgePage() {
     <div className="space-y-5 animate-fade-up">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">
-            Historical Intelligence &amp; Runbooks
+          <h1 className="text-lg font-semibold tracking-[-0.015em] text-slate-100">
+            Runbooks &amp; Incident History
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Semantic <code className="font-mono text-slate-300">pgvector</code> search across confirmed incident RCAs, postmortems, and operational runbooks.
+          <p className="mt-0.5 text-xs text-slate-400">
+            Search confirmed root causes, postmortems, architecture notes, and operational runbooks.
           </p>
         </div>
 
@@ -131,7 +131,7 @@ export function HistoryKnowledgePage() {
               setDrawerError(null);
               setDrawerOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500"
+            className="inline-flex items-center gap-1.5 rounded-[5px] bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500"
           >
             <Plus className="h-3.5 w-3.5" />
             Add document
@@ -147,15 +147,15 @@ export function HistoryKnowledgePage() {
             aria-label="Semantic search query"
             value={queryInput}
             onChange={(e) => setQueryInput(e.target.value)}
-            placeholder="Semantic search (e.g., postgres connection pool exhausted, 504 upstream timeout)..."
-            className="w-full rounded-md border border-border bg-surface pl-8 pr-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+            placeholder="Search by symptom, error signature, or service (e.g., connection pool exhausted, 504 timeout)..."
+            className="w-full rounded-[5px] border border-border bg-surface pl-8 pr-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-500 focus:outline-none"
           />
         </div>
         <button
           type="submit"
-          className="rounded-md border border-border bg-panel px-3.5 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-white"
+          className="rounded-[5px] border border-border bg-panel px-3.5 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-white"
         >
-          Search vectors
+          Search
         </button>
         {activeQuery && (
           <button
@@ -243,7 +243,7 @@ export function HistoryKnowledgePage() {
             <History className="mx-auto h-5 w-5 text-slate-600" />
             <p className="text-xs font-medium text-slate-300">No confirmed incident resolutions yet</p>
             <p className="text-[11px] text-slate-500">
-              Open any incident in Incidents and record a confirmed RCA to embed it into pgvector for future investigations.
+              Open any incident and record a confirmed RCA to index it for future incident correlation.
             </p>
           </div>
         ) : (
@@ -307,7 +307,7 @@ export function HistoryKnowledgePage() {
           <BookOpen className="mx-auto h-5 w-5 text-slate-600" />
           <p className="text-xs font-medium text-slate-300">No knowledge documents stored yet</p>
           <p className="text-[11px] text-slate-500">
-            Add operational runbooks, architecture notes, or postmortems so the AI agent retrieves them via pgvector.
+            Add operational runbooks, architecture notes, or postmortems so investigations can reference them automatically.
           </p>
         </div>
       ) : (
@@ -434,7 +434,7 @@ export function HistoryKnowledgePage() {
                     minLength={10}
                     value={docContent}
                     onChange={(e) => setDocContent(e.target.value)}
-                    placeholder="Diagnostic checks, mitigation procedures, or architecture details embedded into pgvector..."
+                    placeholder="Diagnostic checks, mitigation procedures, or architecture notes..."
                     className="mt-1 w-full rounded-md border border-border bg-canvas px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-blue-500 focus:outline-none"
                   />
                 </div>
@@ -452,7 +452,7 @@ export function HistoryKnowledgePage() {
                     disabled={saving || docTitle.trim().length < 3 || docContent.trim().length < 10}
                     className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500 disabled:opacity-50"
                   >
-                    {saving ? "Embedding..." : "Save & embed"}
+                    {saving ? "Saving..." : "Save document"}
                   </button>
                 </div>
               </form>

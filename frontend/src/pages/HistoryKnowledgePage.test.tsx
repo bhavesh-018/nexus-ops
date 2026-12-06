@@ -122,7 +122,7 @@ describe("HistoryKnowledgePage", () => {
 
     const searchInput = screen.getByLabelText("Semantic search query");
     fireEvent.change(searchInput, { target: { value: "postgres pool exhausted" } });
-    fireEvent.click(screen.getByRole("button", { name: /search vectors/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^search$/i }));
 
     expect(await screen.findByText("87% match")).toBeInTheDocument();
 
@@ -141,7 +141,7 @@ describe("HistoryKnowledgePage", () => {
     fireEvent.change(screen.getByLabelText("Content"), {
       target: { value: "Set maxmemory-policy to allkeys-lru and monitor eviction rate." }
     });
-    fireEvent.click(screen.getByRole("button", { name: /save & embed/i }));
+    fireEvent.click(screen.getByRole("button", { name: /save document/i }));
 
     await vi.waitFor(() => {
       expect(createdDocs.length).toBe(1);

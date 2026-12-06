@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Terminal } from "lucide-react";
 
 import { ApiError } from "../api/client";
+import { NexusLogo } from "../components/NexusLogo";
 import { useAuth } from "../hooks/useAuth";
 
 type Mode = "login" | "register";
@@ -46,14 +46,8 @@ export function LoginPage() {
   return (
     <div className="min-h-screen bg-canvas text-slate-100 flex flex-col justify-center px-4 py-12">
       <div className="mx-auto w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-panel text-slate-200">
-            <Terminal className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold tracking-tight text-slate-100">NexusOps</p>
-            <p className="text-xs text-slate-400">Incident Intelligence Platform</p>
-          </div>
+        <div className="mb-8">
+          <NexusLogo size="md" subtitle="Cloud Operations & Incident Intelligence" />
         </div>
 
         <div className="rounded-lg border border-border bg-surface p-6">

@@ -6,6 +6,7 @@ import { listAuditLogs } from "../api/audit";
 import { ApiError } from "../api/client";
 import { listIncidents } from "../api/incidents";
 import { listServices } from "../api/services";
+import { MetricStrip } from "../components/MetricStrip";
 import { StatusBadge } from "../components/StatusBadge";
 import { useAuth } from "../hooks/useAuth";
 import { useLiveEvents } from "../hooks/useLiveEvents";
@@ -69,36 +70,47 @@ export function OverviewPage() {
   const activeIncidents = incidents.filter((inc) => inc.status !== "resolved");
 
   const stats = [
-    { label: "Total Services", value: services.length, note: "Registered in catalog" },
-    { label: "Healthy", value: healthyCount, note: "Passing checks" },
-    { label: "Degraded / Down", value: unhealthyCount, note: "Requires attention" },
+    { label: "Total Services", value: services.length, detail: "In catalog", tone: "neutral" as const },
+    {
+      label: "Healthy",
+      value: healthyCount,
+      detail: "Passing checks",
+      tone: healthyCount > 0 ? ("success" as const) : ("neutral" as const)
+    },
+    {
+      label: "Degraded / Down",
+      value: unhealthyCount,
+      detail: unhealthyCount > 0 ? "Needs triage" : "None",
+      tone: unhealthyCount > 0 ? ("danger" as const) : ("neutral" as const)
+    },
     {
       label: "Active Incidents",
       value: activeIncidents.length,
-      note: activeIncidents.length === 0 ? "All clear" : "Open, investigating, or mitigated"
+      detail: activeIncidents.length === 0 ? "All clear" : "Unresolved",
+      tone: activeIncidents.length > 0 ? ("warning" as const) : ("neutral" as const)
     }
   ];
 
   return (
-    <div className="space-y-6 animate-fade-up">
+    <div className="space-y-5 animate-fade-up">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">Overview</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Service catalog health, active incidents, and recent control-plane activity.
+          <h1 className="text-lg font-semibold tracking-[-0.015em] text-slate-100">Overview</h1>
+          <p className="mt-0.5 text-xs text-slate-400">
+            Service health posture, active incidents, and recent control-plane audit events.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             to="/incidents"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
+            className="inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
           >
             Incidents
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           <Link
             to="/services"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
+            className="inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-panel"
           >
             Manage services
             <ArrowRight className="h-3.5 w-3.5" />
@@ -115,20 +127,7 @@ export function OverviewPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((item) => (
-          <div
-            key={item.label}
-            className="rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover:border-slate-600"
-          >
-            <p className="text-xs font-medium text-slate-400">{item.label}</p>
-            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-100">
-              {loading ? "—" : item.value}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500">{item.note}</p>
-          </div>
-        ))}
-      </div>
+      <MetricStrip items={stats} loading={loading} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <section className="lg:col-span-2 rounded-lg border border-border bg-surface">

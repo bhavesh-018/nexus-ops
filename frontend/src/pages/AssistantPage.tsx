@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, Bot, CheckCircle2, ChevronDown, ChevronRight, Send } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, ChevronRight, Send, TerminalSquare } from "lucide-react";
 
 import { askAssistant } from "../api/ai";
 import { ApiError } from "../api/client";
@@ -77,11 +77,11 @@ export function AssistantPage() {
     <div className="space-y-5 animate-fade-up">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">
-            AI Operations Assistant
+          <h1 className="text-lg font-semibold tracking-[-0.015em] text-slate-100">
+            Operations Assistant
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Ask operational questions grounded strictly in live platform health, metrics, logs, traces, and history.
+          <p className="mt-0.5 text-xs text-slate-400">
+            Query live service health, metrics, logs, distributed traces, and incident history with source citations.
           </p>
         </div>
       </div>
@@ -128,8 +128,8 @@ export function AssistantPage() {
       <div className="rounded-lg border border-border bg-surface p-5 space-y-5">
         {history.length === 0 ? (
           <div className="py-6 text-center space-y-4">
-            <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-md border border-border bg-panel text-blue-400">
-              <Bot className="h-4 w-4" />
+            <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-md border border-border bg-panel text-slate-300">
+              <TerminalSquare className="h-4 w-4" />
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-slate-200">
@@ -167,8 +167,8 @@ export function AssistantPage() {
                 <div className="rounded-lg border border-border bg-canvas p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Bot className="h-3.5 w-3.5 text-blue-400" />
-                      <span className="text-xs font-medium text-slate-200">NexusOps Assistant</span>
+                      <TerminalSquare className="h-3.5 w-3.5 text-slate-400" />
+                      <span className="text-xs font-medium text-slate-200">Operations Console</span>
                       {turn.evidence_backed ? (
                         <span className="inline-flex items-center gap-1 rounded border border-emerald-900/70 bg-emerald-950/40 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
                           <CheckCircle2 className="h-2.5 w-2.5" />

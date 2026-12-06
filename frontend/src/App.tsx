@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AppShell } from "./components/AppShell";
+import { NexusLogo } from "./components/NexusLogo";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { AssistantPage } from "./pages/AssistantPage";
 import { DependencyGraphPage } from "./pages/DependencyGraphPage";
@@ -17,8 +18,9 @@ function AppRoutes() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-canvas text-slate-400 flex items-center justify-center text-sm">
-        Loading workspace...
+      <div className="min-h-screen bg-canvas text-slate-400 flex flex-col items-center justify-center gap-3 text-xs">
+        <NexusLogo size="md" showWordmark={false} />
+        <span>Loading workspace...</span>
       </div>
     );
   }
