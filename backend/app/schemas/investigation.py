@@ -42,3 +42,24 @@ class InvestigationReportOut(BaseModel):
     reflection_retries: int
     llm_provider: str
     created_at: datetime
+
+
+class AssistantAskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=2000)
+    service_id: uuid.UUID | None = None
+    incident_id: uuid.UUID | None = None
+
+
+class AssistantCitation(BaseModel):
+    tool: str
+    summary: str
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+class AssistantAskResponse(BaseModel):
+    question: str
+    answer: str
+    evidence_backed: bool
+    citations: list[AssistantCitation]
+    suggested_followups: list[str]
+    llm_provider: str

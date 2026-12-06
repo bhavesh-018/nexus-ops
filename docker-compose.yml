@@ -157,6 +157,33 @@ services:
         condition: service_healthy
     profiles: ["streaming"]
 
+  ai-worker:
+    build:
+      context: ./backend
+    command: ["python", "-m", "workers.ai_worker"]
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:?set in .env}:${POSTGRES_PASSWORD:?set in .env}@postgres:5432/${POSTGRES_DB:?set in .env}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_INCIDENT_TOPIC: ${KAFKA_INCIDENT_TOPIC:-incident.created}
+      KAFKA_AI_DLQ_TOPIC: ${KAFKA_AI_DLQ_TOPIC:-ai.investigations.dlq}
+      KAFKA_AI_CONSUMER_GROUP: ${KAFKA_AI_CONSUMER_GROUP:-nexusops-ai-worker}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    profiles: ["streaming"]
+
 volumes:
   pgdata:
   promdata:
