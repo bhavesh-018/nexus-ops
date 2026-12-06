@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     ai_max_steps: int = Field(default=6, ge=1, le=15)
     ai_max_reflection_retries: int = Field(default=1, ge=0, le=2)
 
+    # Embeddings & pgvector RAG (Phase 5). Defaults to deterministic local 384-dim embeddings.
+    embedding_provider: str = "deterministic"
+    embedding_model: str = "text-embedding-3-small"
+
     # Rate limits (Redis-backed). Login is limited per (client IP + email) so one attacker
     # can't lock a victim out from elsewhere, plus a looser per-IP cap against email spraying.
     login_max_attempts: int = Field(default=5, ge=1)

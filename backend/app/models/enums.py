@@ -87,3 +87,23 @@ class IncidentEventType(StrEnum):
     STATUS_CHANGED = "status_changed"
     ASSIGNED = "assigned"
     NOTE_ADDED = "note_added"
+
+
+class DependencyProtocol(StrEnum):
+    HTTP = "http"
+    GRPC = "grpc"
+    SQL = "sql"
+    KAFKA = "kafka"
+    REDIS = "redis"
+    QUEUE = "queue"
+
+
+class DependencyCriticality(StrEnum):
+    HARD = "hard"
+    SOFT = "soft"
+
+
+class KnowledgeDocType(StrEnum):
+    RUNBOOK = "runbook"
+    ARCHITECTURE = "architecture"
+    POSTMORTEM = "postmortem"

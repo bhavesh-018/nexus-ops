@@ -15,7 +15,7 @@ from app.models.enums import IncidentStatus
 from app.models.incident import Incident, IncidentEvent
 from app.models.service import MonitoringConfig, Service
 from app.models.telemetry import Metric, TelemetryEvent
-from app.services import alerting, health_cache
+from app.services import alerting, dependencies, health_cache, knowledge
 
 # Built-in SRE runbooks used until Phase 5 populates pgvector knowledge_documents.
 _BUILTIN_RUNBOOKS: list[dict[str, Any]] = [
@@ -521,25 +521,47 @@ class PlatformToolset:
         service = await self._get_org_service(service_id)
         if service is None:
             return {"error": "service not found", "has_signal": False}
-        return {
-            "service_id": str(service.id),
-            "service_name": service.name,
-            "upstream": [],
-            "downstream": [],
-            "graph_available": False,
-            "has_signal": False,
-            "summary": (
-                f"Checked dependency graph for '{service.name}': no explicit dependency edges "
-                "configured yet (service_dependencies graph ships in Phase 5)."
-            ),
-        }
+        return await dependencies.inspect_service_dependencies(
+            self.session, self.organization_id, service.id
+        )
 
     async def search_historical_incidents(
         self, query_text: str, top_k: int = 5
     ) -> dict[str, Any]:
         top_k = max(1, min(int(top_k), 10))
-        tokens = _tokenize(query_text)
 
+        # Primary path (Phase 5): pgvector HNSW cosine similarity over confirmed resolutions.
+        rag_rows = await knowledge.search_incident_resolutions(
+            self.session, None, self.organization_id, query=query_text, limit=top_k
+        )
+        if rag_rows:
+            matches = [
+                {
+                    "incident_id": str(r.incident_id),
+                    "service_name": r.service_name or "",
+                    "title": r.incident_title or "",
+                    "severity": r.severity or "",
+                    "root_cause_confirmed": r.root_cause_confirmed,
+                    "resolution_summary": r.resolution_summary,
+                    "steps_taken": r.steps_taken,
+                    "similarity_score": r.similarity_score,
+                }
+                for r in rag_rows
+            ]
+            return {
+                "query": query_text,
+                "retrieval_mode": "pgvector_cosine",
+                "match_count": len(matches),
+                "matches": matches,
+                "has_signal": True,
+                "summary": (
+                    f"Retrieved {len(matches)} historical resolution(s) via pgvector cosine "
+                    f"similarity (top score={matches[0]['similarity_score']})."
+                ),
+            }
+
+        # Fallback: keyword overlap across resolved incidents without embedded resolutions yet.
+        tokens = _tokenize(query_text)
         resolved_rows = list(
             (
                 await self.session.execute(
@@ -598,6 +620,32 @@ class PlatformToolset:
 
     async def search_operational_docs(self, query_text: str, top_k: int = 3) -> dict[str, Any]:
         top_k = max(1, min(int(top_k), 10))
+        rag_docs = await knowledge.search_knowledge_documents(
+            self.session, None, self.organization_id, query=query_text, limit=top_k
+        )
+        if rag_docs:
+            matches = [
+                {
+                    "id": str(d.id),
+                    "title": d.title,
+                    "doc_type": d.doc_type.value,
+                    "guidance": d.content[:600],
+                    "similarity_score": d.similarity_score,
+                }
+                for d in rag_docs
+            ]
+            return {
+                "query": query_text,
+                "retrieval_mode": "pgvector_cosine",
+                "match_count": len(matches),
+                "matches": matches,
+                "has_signal": False,
+                "summary": (
+                    f"Matched {len(matches)} organization knowledge doc(s) via pgvector "
+                    f"(top score={matches[0]['similarity_score']})."
+                ),
+            }
+
         tokens = _tokenize(query_text)
         scored: list[tuple[int, dict[str, Any]]] = []
         for doc in _BUILTIN_RUNBOOKS:
