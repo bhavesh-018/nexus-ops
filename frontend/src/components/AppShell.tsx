@@ -7,6 +7,7 @@ import {
   FileText,
   LayoutGrid,
   LogOut,
+  Network,
   Server,
   ShieldCheck,
   Terminal,
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { to: "/assistant", label: "AI Assistant", icon: Bot, end: false },
   { to: "/monitoring", label: "Monitoring", icon: Activity, end: false },
   { to: "/logs", label: "Logs & Traces", icon: FileText, end: false },
+  { to: "/graph", label: "Dependency Graph", icon: Network, end: false },
   { to: "/services", label: "Services", icon: Server, end: false }
 ];
 
@@ -116,7 +118,6 @@ function AppShellLayout() {
               Upcoming Phases
             </p>
             <ul className="mt-2 space-y-1 px-1.5 text-xs text-slate-500">
-              <li>Dependency Graph</li>
               <li>Historical RAG</li>
               <li>Remediation Center</li>
             </ul>
@@ -163,7 +164,7 @@ function AppShellLayout() {
           <p className="text-xs text-slate-400">
             Workspace <span className="text-slate-600">/</span>{" "}
             <span className="text-slate-200 font-medium">
-              AI Incident Investigation (Phase 4)
+              Dependency Mapping &amp; RAG (Phase 5)
             </span>
           </p>
           <div className="flex items-center gap-3">

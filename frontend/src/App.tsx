@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { AssistantPage } from "./pages/AssistantPage";
+import { DependencyGraphPage } from "./pages/DependencyGraphPage";
 import { IncidentsPage } from "./pages/IncidentsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { LogsTracesPage } from "./pages/LogsTracesPage";
@@ -38,6 +39,7 @@ function AppRoutes() {
         <Route path="/assistant" element={<AssistantPage />} />
         <Route path="/monitoring" element={<MonitoringPage />} />
         <Route path="/logs" element={<LogsTracesPage />} />
+        <Route path="/graph" element={<DependencyGraphPage />} />
         <Route path="/services" element={<ServicesPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
